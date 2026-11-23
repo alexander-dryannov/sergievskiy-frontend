@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import BrandMark from "@/components/BrandMark.vue";
+import UploadWidget from "@/components/gallery/UploadWidget.vue";
 
 const router = useRouter();
 const auth = useAuthStore();
@@ -12,6 +13,7 @@ const navItems = [
   { label: "Главная", icon: "home", to: "/" },
   { label: "Новости", icon: "newspaper", to: "/news" },
   { label: "Расписание", icon: "event", to: "/schedule" },
+  { label: "Галерея", icon: "photo_library", to: "/gallery" },
   { label: "Прихожане", icon: "groups", to: "/community" },
   { label: "О храме", icon: "auto_stories", to: "/about" }
 ];
@@ -141,12 +143,23 @@ async function onLogout() {
             :to="item.to"
             clickable
             v-ripple
-            exact
+            :exact="item.to === '/'"
           >
             <q-item-section avatar>
               <q-icon :name="item.icon" size="20px" />
             </q-item-section>
             <q-item-section>{{ item.label }}</q-item-section>
+          </q-item>
+        </q-list>
+
+        <q-list v-if="auth.isAdmin" class="q-px-sm">
+          <q-item-label header>Управление</q-item-label>
+
+          <q-item to="/gallery/admin" clickable v-ripple>
+            <q-item-section avatar>
+              <q-icon name="admin_panel_settings" size="20px" />
+            </q-item-section>
+            <q-item-section>Галерея</q-item-section>
           </q-item>
         </q-list>
 
@@ -174,6 +187,9 @@ async function onLogout() {
     <q-page-container>
       <router-view />
     </q-page-container>
+
+    <!-- Менеджер загрузок живёт в макете: прогресс виден на любой странице -->
+    <UploadWidget />
   </q-layout>
 </template>
 

@@ -39,6 +39,9 @@ declare module 'vue-router/auto-routes' {
       | '//(index)'
       | '//about'
       | '//community'
+      | '//gallery/'
+      | '//gallery/[id]'
+      | '//gallery/admin'
       | '//news'
       | '//profile'
       | '//schedule'
@@ -60,6 +63,27 @@ declare module 'vue-router/auto-routes' {
     '//community': RouteRecordInfo<
       '//community',
       '/community',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '//gallery/': RouteRecordInfo<
+      '//gallery/',
+      '/gallery',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '//gallery/[id]': RouteRecordInfo<
+      '//gallery/[id]',
+      '/gallery/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '//gallery/admin': RouteRecordInfo<
+      '//gallery/admin',
+      '/gallery/admin',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -125,6 +149,9 @@ declare module 'vue-router/auto-routes' {
         | '//(index)'
         | '//about'
         | '//community'
+        | '//gallery/'
+        | '//gallery/[id]'
+        | '//gallery/admin'
         | '//news'
         | '//profile'
         | '//schedule'
@@ -152,6 +179,30 @@ declare module 'vue-router/auto-routes' {
     'src/pages/index/community.vue': {
       routes:
         | '//community'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/index/gallery/index.vue': {
+      routes:
+        | '//gallery/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/index/gallery/[id].vue': {
+      routes:
+        | '//gallery/[id]'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
+    }
+    'src/pages/index/gallery/admin.vue': {
+      routes:
+        | '//gallery/admin'
       views:
         | never
       pathParamNames:
