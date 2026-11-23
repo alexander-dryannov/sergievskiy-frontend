@@ -1,23 +1,387 @@
-<template>
-  <q-page class="flex flex-center">
-    <div class="column items-center">
-      <img
-        alt="Quasar logo"
-        src="~@/assets/quasar-logo-vertical.svg"
-        style="width: 200px; height: 200px"
-      />
+<script setup lang="ts">
+import { useRouter } from "vue-router";
 
-      <q-btn
-        class="q-mt-md"
-        color="primary"
-        to="/second"
-        label="Go to Second Page"
-        no-caps
-      />
+const router = useRouter();
+
+const sections = [
+  {
+    title: "Новости прихода",
+    text: "События, объявления и жизнь общины.",
+    icon: "newspaper",
+    to: "/news",
+    tone: "brand"
+  },
+  {
+    title: "Расписание богослужений",
+    text: "Праздники, требы и время совершения служб.",
+    icon: "event",
+    to: "/schedule",
+    tone: "gold"
+  },
+  {
+    title: "Творчество прихожан",
+    text: "Работы, услуги и объявления общины.",
+    icon: "groups",
+    to: "/community",
+    tone: "sage"
+  },
+  {
+    title: "О храме",
+    text: "История, святыни и духовенство.",
+    icon: "auto_stories",
+    to: "/about",
+    tone: "brand"
+  }
+] as const;
+
+const services = [
+  { date: "сб, 21 ноября", time: "17:00", title: "Всенощное бдение" },
+  { date: "вс, 22 ноября", time: "09:00", title: "Божественная литургия" },
+  { date: "сб, 28 ноября", time: "17:00", title: "Всенощное бдение" }
+];
+</script>
+
+<template>
+  <q-page class="page">
+    <div class="page__inner">
+      <!-- Приветствие -->
+      <section class="hero">
+        <div class="hero__content">
+          <div class="eyebrow q-mb-sm">Приходская жизнь</div>
+          <h1 class="hero__title">Сергиевский храм</h1>
+          <p class="hero__text">
+            Дом молитвы и общины. Здесь вы найдёте расписание богослужений,
+            новости прихода и возможность разделить служение с ближними.
+          </p>
+
+          <div class="hero__actions">
+            <q-btn
+              unelevated
+              no-caps
+              color="primary"
+              label="Расписание богослужений"
+              icon="event"
+              @click="router.push('/schedule')"
+            />
+            <q-btn
+              flat
+              no-caps
+              label="Новости прихода"
+              icon-right="arrow_forward"
+              @click="router.push('/news')"
+            />
+          </div>
+        </div>
+
+        <div class="hero__art" aria-hidden="true">
+          <div class="hero__art-glow"></div>
+          <q-icon name="church" class="hero__art-icon" />
+        </div>
+      </section>
+
+      <!-- Разделы -->
+      <section class="q-mt-xl">
+        <div class="section-head">
+          <h2 class="section-title">Разделы сайта</h2>
+          <span class="faint text-caption">Скоро наполним содержимым</span>
+        </div>
+
+        <div class="row q-col-gutter-md">
+          <div
+            v-for="section in sections"
+            :key="section.title"
+            class="col-12 col-sm-6"
+          >
+            <div
+              class="section-card"
+              :class="`section-card--${section.tone}`"
+              @click="router.push(section.to)"
+            >
+              <div class="section-card__icon">
+                <q-icon :name="section.icon" size="22px" />
+              </div>
+              <div class="section-card__body">
+                <div class="section-card__title">{{ section.title }}</div>
+                <div class="section-card__text">{{ section.text }}</div>
+              </div>
+              <q-icon
+                name="arrow_forward"
+                size="18px"
+                class="section-card__arrow"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ближайшие богослужения -->
+      <section class="q-mt-xl q-mb-xl">
+        <div class="section-head">
+          <h2 class="section-title">Ближайшие богослужения</h2>
+          <q-btn
+            flat
+            dense
+            no-caps
+            label="Всё расписание"
+            icon-right="arrow_forward"
+            class="muted"
+            @click="router.push('/schedule')"
+          />
+        </div>
+
+        <div class="soft-card services">
+          <div
+            v-for="(service, index) in services"
+            :key="service.title"
+            class="service"
+            :class="{ 'service--divided': index > 0 }"
+          >
+            <div class="service__date">
+              <span class="service__day">{{ service.date }}</span>
+              <span class="service__time">{{ service.time }}</span>
+            </div>
+            <div class="service__title">{{ service.title }}</div>
+            <q-icon name="schedule" size="18px" class="faint" />
+          </div>
+        </div>
+      </section>
     </div>
   </q-page>
 </template>
 
-<script setup lang="ts">
-//
-</script>
+<style scoped>
+.page {
+  padding: 28px 20px 48px;
+}
+
+.page__inner {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+/* --- Hero --- */
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  overflow: hidden;
+  padding: 44px 40px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(
+      110% 130% at 100% 0%,
+      rgba(194, 168, 120, 0.22) 0%,
+      rgba(194, 168, 120, 0) 55%
+    ),
+    linear-gradient(135deg, var(--surface) 0%, var(--surface-soft) 100%);
+  box-shadow: var(--shadow);
+}
+
+.hero__content {
+  position: relative;
+  z-index: 1;
+  max-width: 620px;
+}
+
+.hero__title {
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  line-height: 1.12;
+  margin: 0 0 14px;
+}
+
+.hero__text {
+  margin: 0 0 26px;
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hero__art {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 190px;
+  height: 190px;
+  margin-left: auto;
+}
+
+.hero__art-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-pill);
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(194, 168, 120, 0.35) 0%,
+    rgba(76, 110, 139, 0.12) 45%,
+    rgba(76, 110, 139, 0) 70%
+  );
+}
+
+.hero__art-icon {
+  position: relative;
+  font-size: 104px;
+  color: var(--brand);
+  opacity: 0.75;
+}
+
+/* --- Заголовки секций --- */
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* --- Карточки разделов --- */
+
+.section-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 100%;
+  padding: 20px;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.section-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+  border-color: var(--border-strong);
+}
+
+.section-card__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-sm);
+}
+
+.section-card--brand .section-card__icon {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.section-card--gold .section-card__icon {
+  background: var(--gold-soft);
+  color: var(--gold-dark);
+}
+
+.section-card--sage .section-card__icon {
+  background: var(--sage-soft);
+  color: #5f7357;
+}
+
+.section-card__body {
+  min-width: 0;
+}
+
+.section-card__title {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.section-card__text {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.section-card__arrow {
+  margin-left: auto;
+  flex: none;
+  color: var(--text-faint);
+}
+
+/* --- Расписание --- */
+
+.services {
+  overflow: hidden;
+}
+
+.service {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 22px;
+}
+
+.service--divided {
+  border-top: 1px solid var(--border);
+}
+
+.service__date {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-width: 132px;
+}
+
+.service__day {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.service__time {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--brand-dark);
+}
+
+.service__title {
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* --- Адаптив --- */
+
+@media (max-width: 700px) {
+  .hero {
+    padding: 30px 22px;
+  }
+
+  .hero__art {
+    display: none;
+  }
+
+  .page {
+    padding: 18px 14px 40px;
+  }
+
+  .service {
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    padding: 14px 18px;
+  }
+
+  .service__date {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    width: 100%;
+  }
+}
+</style>

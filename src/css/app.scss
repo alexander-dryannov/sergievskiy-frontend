@@ -1,1 +1,316 @@
 // app global css
+
+// --- Дизайн-токены -------------------------------------------------
+// Единый источник значений для всех компонентов.
+
+:root {
+  // Поверхности
+  --bg: #f7f4ee;
+  --bg-soft: #efeae0;
+  --surface: #ffffff;
+  --surface-soft: #fcfaf5;
+  --border: #e7e0d4;
+  --border-strong: #d8cfbf;
+
+  // Текст
+  --text: #2e2b27;
+  --text-muted: #7c7469;
+  --text-faint: #a49b8e;
+
+  // Бренд
+  --brand: #4c6e8b;
+  --brand-dark: #3b566e;
+  --brand-soft: #e8eef3;
+  --gold: #c2a878;
+  --gold-dark: #a98f5e;
+  --gold-soft: #f5eddd;
+  --sage: #8b9d83;
+  --sage-soft: #ecf1e8;
+
+  // Семантика
+  --negative: #b4676a;
+  --negative-soft: rgba(180, 103, 106, 0.1);
+  --positive: #6f9070;
+  --warning: #d9a85c;
+
+  // Скругления
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  // Тени — тёплые и мягкие, без «грязной» серости
+  --shadow-sm: 0 1px 2px rgba(72, 60, 42, 0.05);
+  --shadow: 0 2px 6px rgba(72, 60, 42, 0.05),
+    0 12px 32px -16px rgba(72, 60, 42, 0.18);
+  --shadow-lg: 0 4px 12px rgba(72, 60, 42, 0.06),
+    0 24px 56px -24px rgba(72, 60, 42, 0.22);
+
+  // Типографика
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-serif: "Georgia", "Iowan Old Style", "Times New Roman", serif;
+}
+
+// --- База ----------------------------------------------------------
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+// Заголовки — антиква: сдержанно и уместно для храма
+h1,
+h2,
+h3,
+h4,
+.text-h1,
+.text-h2,
+.text-h3,
+.text-h4 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+a {
+  color: var(--brand);
+  text-decoration: none;
+  transition: color 0.18s ease;
+}
+
+a:hover {
+  color: var(--brand-dark);
+}
+
+// --- Quasar: кнопки -------------------------------------------------
+
+.q-btn {
+  border-radius: var(--radius-pill);
+  text-transform: none;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.q-btn--outline::before {
+  border-color: var(--border-strong);
+}
+
+// --- Quasar: карточки ----------------------------------------------
+
+.q-card {
+  border-radius: var(--radius-lg);
+}
+
+// --- Quasar: поля ввода --------------------------------------------
+
+.q-field--outlined .q-field__control {
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.q-field--outlined .q-field__control::before {
+  border-color: var(--border);
+}
+
+.q-field--outlined.q-field--highlighted .q-field__control::after {
+  border-color: var(--brand);
+}
+
+.q-field__label {
+  color: var(--text-muted);
+}
+
+// --- Quasar: меню и уведомления ------------------------------------
+
+.q-menu {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+
+.q-notification {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-family: var(--font-sans);
+}
+
+// --- Quasar: drawer ------------------------------------------------
+
+.q-drawer {
+  background: var(--surface-soft);
+}
+
+.q-drawer .q-item {
+  border-radius: var(--radius-sm);
+  margin: 2px 10px;
+  min-height: 44px;
+  color: var(--text-muted);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.q-drawer .q-item:hover {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+
+.q-drawer .q-item--active {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-weight: 500;
+}
+
+.q-drawer .q-item__label--header {
+  color: var(--text-faint);
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  padding-top: 20px;
+}
+
+// --- Утилиты проекта -----------------------------------------------
+
+.app-header {
+  background: rgba(252, 250, 245, 0.82) !important;
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+
+.soft-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.faint {
+  color: var(--text-faint);
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--gold-dark);
+}
+
+// Фон авторизации: мягкое свечение вместо плоской заливки
+.auth-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      120% 90% at 12% 0%,
+      rgba(194, 168, 120, 0.18) 0%,
+      rgba(194, 168, 120, 0) 55%
+    ),
+    radial-gradient(
+      100% 80% at 90% 10%,
+      rgba(76, 110, 139, 0.16) 0%,
+      rgba(76, 110, 139, 0) 60%
+    ),
+    var(--bg);
+}
+
+// --- Диалоги -------------------------------------------------------
+
+.app-dialog {
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  background: var(--surface);
+}
+
+.app-dialog__head {
+  padding: 22px 26px 0;
+}
+
+.app-dialog__title {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  color: var(--text);
+}
+
+.app-dialog__subtitle {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.app-dialog__body {
+  padding: 20px 26px;
+}
+
+.app-dialog__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 26px 22px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-soft);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+}
+
+// --- Quasar: диалоги и селекторы ----------------------------------
+
+.q-dialog .q-field--outlined .q-field__control {
+  min-height: 48px;
+}
+
+// --- Переключатель режима редактирования ---------------------------
+
+.edit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.edit-chip:hover {
+  border-color: var(--brand);
+  color: var(--brand-dark);
+}
+
+.edit-chip--active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.edit-chip--active:hover {
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+  color: #fff;
+}
+

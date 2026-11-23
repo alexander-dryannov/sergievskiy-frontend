@@ -1,32 +1,174 @@
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { useRouter } from "vue-router";
+import { useAuthStore } from "@/stores/auth";
+import BrandMark from "@/components/BrandMark.vue";
+
+const router = useRouter();
+const auth = useAuthStore();
+const leftDrawerOpen = ref(false);
+
+const navItems = [
+  { label: "Главная", icon: "home", to: "/" },
+  { label: "Новости", icon: "newspaper", to: "/news" },
+  { label: "Расписание", icon: "event", to: "/schedule" },
+  { label: "Прихожане", icon: "groups", to: "/community" },
+  { label: "О храме", icon: "auto_stories", to: "/about" }
+];
+
+const initials = computed(() => {
+  const first = auth.user?.first_name?.[0] ?? "";
+  const last = auth.user?.last_name?.[0] ?? "";
+  return (first + last).toUpperCase() || "?";
+});
+
+const roleLabel = computed(() => {
+  switch (auth.user?.role) {
+    case "superadmin":
+      return "Суперадмин";
+    case "admin":
+      return "Администратор";
+    default:
+      return "Прихожанин";
+  }
+});
+
+async function onLogout() {
+  await auth.logout();
+  await router.push("/login");
+}
+</script>
+
 <template>
-  <q-layout view="lHh Lpr lFf">
-    <q-header elevated>
-      <q-toolbar>
+  <q-layout view="lHh LpR lFf">
+    <q-header class="app-header">
+      <q-toolbar class="q-px-sm q-px-md-md">
         <q-btn
           flat
-          dense
           round
+          dense
           icon="menu"
-          aria-label="Menu"
-          @click="toggleLeftDrawer"
+          aria-label="Меню"
+          class="lt-md q-mr-xs"
+          @click="leftDrawerOpen = !leftDrawerOpen"
         />
 
-        <q-toolbar-title> Quasar App </q-toolbar-title>
+        <router-link to="/" class="text-decoration-none flex items-center">
+          <BrandMark :size="40" />
+        </router-link>
 
-        <div>Quasar v{{ $q.version }}</div>
+        <q-space />
+
+        <!-- Авторизован -->
+        <template v-if="auth.isAuthenticated">
+          <q-btn flat no-caps class="q-px-sm" aria-label="Меню профиля">
+            <q-avatar size="32px" class="user-avatar">
+              {{ initials }}
+            </q-avatar>
+            <span class="q-ml-sm gt-xs">{{ auth.user?.first_name }}</span>
+
+            <q-menu
+              anchor="bottom right"
+              self="top right"
+              :offset="[0, 10]"
+              class="profile-menu"
+            >
+              <div class="profile-menu__head">
+                <div class="profile-menu__name">
+                  {{ auth.user?.first_name }} {{ auth.user?.last_name }}
+                </div>
+                <div class="profile-menu__email">{{ auth.user?.email }}</div>
+                <div class="profile-menu__role">{{ roleLabel }}</div>
+              </div>
+              <q-separator />
+              <q-list padding dense>
+                <q-item clickable v-ripple @click="router.push('/profile')">
+                  <q-item-section avatar>
+                    <q-icon name="person" size="20px" />
+                  </q-item-section>
+                  <q-item-section>Личный кабинет</q-item-section>
+                </q-item>
+                <q-item clickable v-ripple @click="onLogout">
+                  <q-item-section avatar>
+                    <q-icon name="logout" size="20px" />
+                  </q-item-section>
+                  <q-item-section>Выйти</q-item-section>
+                </q-item>
+              </q-list>
+            </q-menu>
+          </q-btn>
+        </template>
+
+        <!-- Аноним -->
+        <template v-else>
+          <q-btn
+            flat
+            no-caps
+            label="Войти"
+            class="q-px-sm"
+            @click="router.push('/login')"
+          />
+          <q-btn
+            unelevated
+            no-caps
+            label="Регистрация"
+            color="primary"
+            class="q-ml-xs q-px-md"
+            @click="router.push('/register')"
+          />
+        </template>
       </q-toolbar>
     </q-header>
 
-    <q-drawer v-model="leftDrawerOpen" show-if-above bordered>
-      <q-list>
-        <q-item-label header> Essential Links </q-item-label>
+    <q-drawer
+      v-model="leftDrawerOpen"
+      show-if-above
+      :width="272"
+      :breakpoint="1024"
+      class="app-drawer"
+    >
+      <div class="drawer-inner column no-wrap fit">
+        <div class="drawer-brand q-px-lg q-pt-lg q-pb-md lt-md">
+          <BrandMark :size="44" />
+        </div>
 
-        <EssentialLink
-          v-for="link in linksList"
-          :key="link.label"
-          v-bind="link"
-        />
-      </q-list>
+        <q-list class="q-px-sm q-pt-md">
+          <q-item-label header>Разделы</q-item-label>
+
+          <q-item
+            v-for="item in navItems"
+            :key="item.to"
+            :to="item.to"
+            clickable
+            v-ripple
+            exact
+          >
+            <q-item-section avatar>
+              <q-icon :name="item.icon" size="20px" />
+            </q-item-section>
+            <q-item-section>{{ item.label }}</q-item-section>
+          </q-item>
+        </q-list>
+
+        <q-space />
+
+        <div class="drawer-footer q-pa-md">
+          <div class="drawer-footer__card">
+            <div class="eyebrow q-mb-xs">Помощь приходу</div>
+            <div class="text-body2 muted q-mb-md">
+              Пожертвования идут на содержание храма и социальные служения.
+            </div>
+            <q-btn
+              unelevated
+              no-caps
+              color="primary"
+              icon="volunteer_activism"
+              label="Поддержать"
+              class="full-width"
+            />
+          </div>
+        </div>
+      </div>
     </q-drawer>
 
     <q-page-container>
@@ -35,60 +177,54 @@
   </q-layout>
 </template>
 
-<script setup lang="ts">
-import { ref } from "vue";
-import EssentialLink, {
-  type EssentialLinkProps
-} from "@/components/EssentialLink.vue";
-
-const linksList: EssentialLinkProps[] = [
-  {
-    label: "Docs",
-    caption: "quasar.dev",
-    icon: "school",
-    link: "https://quasar.dev"
-  },
-  {
-    label: "GitHub",
-    caption: "github.com/quasarframework",
-    icon: "code",
-    link: "https://github.com/quasarframework"
-  },
-  {
-    label: "Discord Chat Channel",
-    caption: "chat.quasar.dev",
-    icon: "chat",
-    link: "https://chat.quasar.dev"
-  },
-  {
-    label: "Forum",
-    caption: "forum.quasar.dev",
-    icon: "record_voice_over",
-    link: "https://forum.quasar.dev"
-  },
-  {
-    label: "Twitter",
-    caption: "@quasarframework",
-    icon: "rss_feed",
-    link: "https://twitter.quasar.dev"
-  },
-  {
-    label: "Facebook",
-    caption: "@QuasarFramework",
-    icon: "public",
-    link: "https://facebook.quasar.dev"
-  },
-  {
-    label: "Quasar Awesome",
-    caption: "Community Quasar projects",
-    icon: "favorite",
-    link: "https://awesome.quasar.dev"
-  }
-];
-
-const leftDrawerOpen = ref(false);
-
-function toggleLeftDrawer() {
-  leftDrawerOpen.value = !leftDrawerOpen.value;
+<style scoped>
+.user-avatar {
+  background: linear-gradient(145deg, var(--brand-soft), var(--sage-soft));
+  color: var(--brand-dark);
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
 }
-</script>
+
+.profile-menu {
+  min-width: 240px;
+}
+
+.profile-menu__head {
+  padding: 16px 18px 12px;
+}
+
+.profile-menu__name {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.profile-menu__email {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.profile-menu__role {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--gold-soft);
+  color: var(--gold-dark);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.drawer-inner {
+  height: 100%;
+}
+
+.drawer-footer__card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+</style>

@@ -20,9 +20,9 @@ import type {
 
 declare module 'vue-router' {
   interface TypesConfig {
-    ParamParsers:
-      | never
+    _ParamParsers: {}
     RouteNamedMap: import('vue-router/auto-routes').RouteNamedMap
+    _RouteFileInfoMap: import('vue-router/auto-routes')._RouteFileInfoMap
   }
 }
 
@@ -37,7 +37,11 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       Record<never, never>,
       | '//(index)'
-      | '//second'
+      | '//about'
+      | '//community'
+      | '//news'
+      | '//profile'
+      | '//schedule'
     >,
     '//(index)': RouteRecordInfo<
       '//(index)',
@@ -46,9 +50,37 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '//second': RouteRecordInfo<
-      '//second',
-      '/second',
+    '//about': RouteRecordInfo<
+      '//about',
+      '/about',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '//community': RouteRecordInfo<
+      '//community',
+      '/community',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '//news': RouteRecordInfo<
+      '//news',
+      '/news',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '//profile': RouteRecordInfo<
+      '//profile',
+      '/profile',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '//schedule': RouteRecordInfo<
+      '//schedule',
+      '/schedule',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -58,6 +90,20 @@ declare module 'vue-router/auto-routes' {
       '/:path(.*)',
       { path: ParamValue<true> },
       { path: ParamValue<false> },
+      | never
+    >,
+    '/login/': RouteRecordInfo<
+      '/login/',
+      '/login',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/register/': RouteRecordInfo<
+      '/register/',
+      '/register',
+      Record<never, never>,
+      Record<never, never>,
       | never
     >,
   }
@@ -77,26 +123,86 @@ declare module 'vue-router/auto-routes' {
       routes:
         | '/'
         | '//(index)'
-        | '//second'
+        | '//about'
+        | '//community'
+        | '//news'
+        | '//profile'
+        | '//schedule'
       views:
         | 'default'
+      pathParamNames:
+        | never
     }
     'src/pages/index/(index).vue': {
       routes:
         | '//(index)'
       views:
         | never
+      pathParamNames:
+        | never
     }
-    'src/pages/index/second.vue': {
+    'src/pages/index/about.vue': {
       routes:
-        | '//second'
+        | '//about'
       views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/index/community.vue': {
+      routes:
+        | '//community'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/index/news.vue': {
+      routes:
+        | '//news'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/index/profile.vue': {
+      routes:
+        | '//profile'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/index/schedule.vue': {
+      routes:
+        | '//schedule'
+      views:
+        | never
+      pathParamNames:
         | never
     }
     'src/pages/[...path].vue': {
       routes:
         | '/[...path]'
       views:
+        | never
+      pathParamNames:
+        | 'path'
+    }
+    'src/pages/login/index.vue': {
+      routes:
+        | '/login/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/register/index.vue': {
+      routes:
+        | '/register/'
+      views:
+        | never
+      pathParamNames:
         | never
     }
   }
