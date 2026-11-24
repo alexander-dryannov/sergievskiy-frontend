@@ -525,7 +525,7 @@ onBeforeUnmount(() => {
                   flat
                   dense
                   round
-                  :icon="post.allow_comments ? 'comment' : 'comment_off'"
+                  :icon="post.allow_comments ? 'comment' : 'comments_disabled'"
                   :color="post.allow_comments ? undefined : 'grey'"
                   :title="
                     post.allow_comments
