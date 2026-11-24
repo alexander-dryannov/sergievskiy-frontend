@@ -81,3 +81,29 @@ export function formatRange(startISO: string, endISO: string): string {
 }
 
 export const WEEK_LENGTH_DAYS = 7;
+
+// --- Новости: форматирование ISO datetime ---
+
+/** «5 ноября 2026» из ISO-строки с временем (Django отдаёт UTC). */
+export function formatDate(iso: string | null): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  return date.toLocaleDateString("ru-RU", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+}
+
+/** «5 ноября 2026, 14:30» — дата и время публикации. */
+export function formatDateTime(iso: string | null): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  return date.toLocaleString("ru-RU", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}

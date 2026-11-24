@@ -80,6 +80,12 @@ export default defineConfig((/* ctx */) => {
         "/media": {
           target: "http://localhost:8000",
           changeOrigin: true
+        },
+        // WebSocket-уведомления модерации новостей (Django Channels).
+        "/ws": {
+          target: "ws://localhost:8000",
+          ws: true,
+          changeOrigin: true
         }
       }
     },

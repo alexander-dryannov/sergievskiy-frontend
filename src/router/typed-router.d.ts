@@ -42,7 +42,9 @@ declare module 'vue-router/auto-routes' {
       | '//gallery/'
       | '//gallery/[id]'
       | '//gallery/admin'
-      | '//news'
+      | '//news/'
+      | '//news/[id]'
+      | '//news/admin'
       | '//profile'
       | '//schedule'
     >,
@@ -88,9 +90,23 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '//news': RouteRecordInfo<
-      '//news',
+    '//news/': RouteRecordInfo<
+      '//news/',
       '/news',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '//news/[id]': RouteRecordInfo<
+      '//news/[id]',
+      '/news/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '//news/admin': RouteRecordInfo<
+      '//news/admin',
+      '/news/admin',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -152,7 +168,9 @@ declare module 'vue-router/auto-routes' {
         | '//gallery/'
         | '//gallery/[id]'
         | '//gallery/admin'
-        | '//news'
+        | '//news/'
+        | '//news/[id]'
+        | '//news/admin'
         | '//profile'
         | '//schedule'
       views:
@@ -208,9 +226,25 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/index/news.vue': {
+    'src/pages/index/news/index.vue': {
       routes:
-        | '//news'
+        | '//news/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/index/news/[id].vue': {
+      routes:
+        | '//news/[id]'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
+    }
+    'src/pages/index/news/admin.vue': {
+      routes:
+        | '//news/admin'
       views:
         | never
       pathParamNames:

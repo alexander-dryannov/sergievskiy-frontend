@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
+import {
+  connect,
+  disconnect,
+  notificationState
+} from "@/services/notifications";
 import BrandMark from "@/components/BrandMark.vue";
 import UploadWidget from "@/components/gallery/UploadWidget.vue";
 
@@ -17,6 +22,19 @@ const navItems = [
   { label: "Прихожане", icon: "groups", to: "/community" },
   { label: "О храме", icon: "auto_stories", to: "/about" }
 ];
+
+// WebSocket-канал модерации держим открытым всё время в макете:
+// уведомление о blocked-комментарии придёт, даже если админ на другой странице.
+watch(
+  () => [auth.isAdmin, auth.accessToken] as const,
+  ([admin, token]) => {
+    if (admin && token) connect(token);
+    else disconnect();
+  },
+  { immediate: true }
+);
+
+onBeforeUnmount(disconnect);
 
 const initials = computed(() => {
   const first = auth.user?.first_name?.[0] ?? "";
@@ -154,6 +172,18 @@ async function onLogout() {
 
         <q-list v-if="auth.isAdmin" class="q-px-sm">
           <q-item-label header>Управление</q-item-label>
+
+          <q-item to="/news/admin" clickable v-ripple>
+            <q-item-section avatar>
+              <q-icon name="newspaper" size="20px" />
+            </q-item-section>
+            <q-item-section>Новости</q-item-section>
+            <q-item-section side>
+              <q-badge v-if="notificationState.blockedUnread" color="negative">
+                {{ notificationState.blockedUnread }}
+              </q-badge>
+            </q-item-section>
+          </q-item>
 
           <q-item to="/gallery/admin" clickable v-ripple>
             <q-item-section avatar>
