@@ -77,7 +77,9 @@ onMounted(load);
           @click="router.push('/news')"
         />
 
-        <!-- 1. Заголовок -->
+        <!-- Обернем пост в карточку -->
+        <q-card class="post-card q-mb-lg">
+          <!-- 1. Заголовок -->
         <h1 class="news-detail__title">{{ post.title }}</h1>
 
         <!-- 2. Мета-данные: дата и время публикации -->
@@ -103,8 +105,9 @@ onMounted(load);
 
         <!-- 4. Текст новости -->
         <div class="news-detail__body" v-html="post.body" />
+        </q-card>
 
-        <!-- 5. Комментарии -->
+        <!-- Комментарии без лишнего разделителя -->
         <NewsComments
           :post-id="post.id"
           :allow-comments="post.allow_comments"
@@ -230,4 +233,15 @@ onMounted(load);
   color: var(--text-muted);
   line-height: 1.6;
 }
+
+/* Стили для карточек */
+.post-card {
+  padding: 24px;
+}
+
+/* Убираем разделитель и стили для карточки комментариев */
+/* comments-card {
+  padding: 24px;
+} */
 </style>
+
