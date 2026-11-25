@@ -42,7 +42,7 @@ export function useMasonryGrid(
    */
   watch(
     containerRef,
-    (element) => {
+    element => {
       observer?.disconnect();
       observer = null;
       if (!element) return;
@@ -62,7 +62,7 @@ export function useMasonryGrid(
 
   const spans = computed(() => {
     const width = columnWidth.value;
-    return ratios().map((ratio) => {
+    return ratios().map(ratio => {
       // Очень вытянутые кадры ограничиваем, иначе плитка занимает весь экран.
       const safe = Math.min(Math.max(ratio || 1, 0.5), 2.4);
       if (!width) return 1;

@@ -28,20 +28,20 @@ export const useUploadsStore = defineStore("uploads", () => {
   const activeCount = computed(
     () =>
       tasks.value.filter(
-        (task) => task.state === "uploading" || task.state === "processing"
+        task => task.state === "uploading" || task.state === "processing"
       ).length
   );
 
   const queuedCount = computed(
-    () => tasks.value.filter((task) => task.state === "queued").length
+    () => tasks.value.filter(task => task.state === "queued").length
   );
 
   const errorCount = computed(
-    () => tasks.value.filter((task) => task.state === "error").length
+    () => tasks.value.filter(task => task.state === "error").length
   );
 
   const doneCount = computed(
-    () => tasks.value.filter((task) => task.state === "done").length
+    () => tasks.value.filter(task => task.state === "done").length
   );
 
   /** Общий прогресс по всем файлам — для свёрнутого вида виджета. */
@@ -82,7 +82,7 @@ export const useUploadsStore = defineStore("uploads", () => {
       limiterCount += 1;
       return Promise.resolve();
     }
-    return new Promise<void>((resolve) => {
+    return new Promise<void>(resolve => {
       waiters.push(() => {
         limiterCount += 1;
         resolve();
@@ -91,14 +91,14 @@ export const useUploadsStore = defineStore("uploads", () => {
   }
 
   function setState(task: UploadTask, state: UploadState, error = "") {
-    const target = tasks.value.find((item) => item.uid === task.uid);
+    const target = tasks.value.find(item => item.uid === task.uid);
     if (!target) return;
     target.state = state;
     target.error = error;
   }
 
   function setProgress(task: UploadTask, progress: number) {
-    const target = tasks.value.find((item) => item.uid === task.uid);
+    const target = tasks.value.find(item => item.uid === task.uid);
     if (target) target.progress = progress;
   }
 
@@ -120,7 +120,7 @@ export const useUploadsStore = defineStore("uploads", () => {
       pollTimer = null;
 
       const pending = tasks.value.filter(
-        (task) => task.state === "processing" && task.itemId !== null
+        task => task.state === "processing" && task.itemId !== null
       );
       if (!pending.length) {
         syncBusy();
@@ -128,18 +128,22 @@ export const useUploadsStore = defineStore("uploads", () => {
       }
 
       const statuses = await fetchItemStatuses(
-        pending.map((task) => task.itemId as number)
+        pending.map(task => task.itemId as number)
       );
 
       for (const status of statuses) {
-        const task = pending.find((item) => item.itemId === status.id);
+        const task = pending.find(item => item.itemId === status.id);
         if (!task) continue;
 
         if (status.status === "ready") {
           setState(task, "done", "");
           setProgress(task, 100);
         } else if (status.status === "error") {
-          setState(task, "error", status.error_message || "Сервер не смог обработать файл.");
+          setState(
+            task,
+            "error",
+            status.error_message || "Сервер не смог обработать файл."
+          );
         }
         // pending/processing — ждём дальше.
       }
@@ -152,7 +156,7 @@ export const useUploadsStore = defineStore("uploads", () => {
   /** Пересчитывает флаг занятости и останавливает опрос, когда всё кончилось. */
   function syncBusy() {
     const busy = tasks.value.some(
-      (task) =>
+      task =>
         task.state === "queued" ||
         task.state === "uploading" ||
         task.state === "processing"
@@ -172,7 +176,7 @@ export const useUploadsStore = defineStore("uploads", () => {
 
     // Пока файл ждал слота, его могли отменить или очистить список.
     const stillExists = tasks.value.some(
-      (item) => item.uid === task.uid && item.state === "queued"
+      item => item.uid === task.uid && item.state === "queued"
     );
     if (!stillExists) {
       releaseSlot();
@@ -186,10 +190,10 @@ export const useUploadsStore = defineStore("uploads", () => {
       const created = await uploadFile(task.albumId, file, {
         caption: task.caption,
         rotation: task.rotation,
-        onProgress: (percent) => setProgress(task, Math.min(percent, 95))
+        onProgress: percent => setProgress(task, Math.min(percent, 95))
       });
 
-      const target = tasks.value.find((item) => item.uid === task.uid);
+      const target = tasks.value.find(item => item.uid === task.uid);
       if (target) target.itemId = created.id;
 
       if (created.status === "ready") {
@@ -263,7 +267,7 @@ export const useUploadsStore = defineStore("uploads", () => {
     }
 
     isBusy.value = true;
-    created.forEach((task) => {
+    created.forEach(task => {
       void runTask(task, filesByUid.get(task.uid) as File);
     });
     syncBusy();
@@ -273,7 +277,7 @@ export const useUploadsStore = defineStore("uploads", () => {
 
   /** Повторная отправка файла, который завершился ошибкой. */
   function retry(task: UploadTask) {
-    const target = tasks.value.find((item) => item.uid === task.uid);
+    const target = tasks.value.find(item => item.uid === task.uid);
     const file = filesByUid.get(task.uid);
     if (!target || !file) return;
 
@@ -289,7 +293,7 @@ export const useUploadsStore = defineStore("uploads", () => {
 
   /** Отмена ещё не отправленного файла. */
   function cancel(task: UploadTask) {
-    const index = tasks.value.findIndex((item) => item.uid === task.uid);
+    const index = tasks.value.findIndex(item => item.uid === task.uid);
     if (index < 0) return;
 
     const removed = tasks.value[index];
@@ -316,7 +320,7 @@ export const useUploadsStore = defineStore("uploads", () => {
   }
 
   function clearAll() {
-    tasks.value.forEach((task) => {
+    tasks.value.forEach(task => {
       revokePreview(task);
       filesByUid.delete(task.uid);
     });
@@ -330,7 +334,7 @@ export const useUploadsStore = defineStore("uploads", () => {
 
   /** Применяет серверный статус файла, полученный из запроса альбома. */
   function markItemReady(itemId: number) {
-    const task = tasks.value.find((item) => item.itemId === itemId);
+    const task = tasks.value.find(item => item.itemId === itemId);
     if (task && task.state !== "done") {
       setState(task, "done", "");
       setProgress(task, 100);

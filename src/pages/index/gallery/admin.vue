@@ -13,7 +13,11 @@ import {
 } from "@/services/gallery";
 import { useAuthStore } from "@/stores/auth";
 import { useUploadsStore } from "@/stores/uploads";
-import type { AlbumListItem, AlbumPayload, UploadLimits } from "@/types/gallery";
+import type {
+  AlbumListItem,
+  AlbumPayload,
+  UploadLimits
+} from "@/types/gallery";
 
 const $q = useQuasar();
 const router = useRouter();
@@ -81,7 +85,7 @@ function rotatePreview(index: number) {
 }
 
 function clearPreviews() {
-  previews.value.forEach((preview) => URL.revokeObjectURL(preview.url));
+  previews.value.forEach(preview => URL.revokeObjectURL(preview.url));
   previews.value = [];
   pickedFiles.value = [];
 }
@@ -103,7 +107,10 @@ async function load() {
   try {
     albums.value = await fetchAlbums();
   } catch (err) {
-    $q.notify({ type: "negative", message: "Не удалось загрузить список альбомов." });
+    $q.notify({
+      type: "negative",
+      message: "Не удалось загрузить список альбомов."
+    });
   } finally {
     loading.value = false;
   }
@@ -143,7 +150,7 @@ async function save() {
 
     // Новый альбом сразу открываем для загрузки — так админ не ищет его в списке.
     if (!editing.value) {
-      const created = albums.value.find((item) => item.id === saved.id);
+      const created = albums.value.find(item => item.id === saved.id);
       if (!created) await load();
       openUploadTarget(saved.id);
     } else {
@@ -165,7 +172,7 @@ function confirmRemove(album: AlbumListItem) {
   }).onOk(async () => {
     try {
       await deleteAlbum(album.id);
-      albums.value = albums.value.filter((item) => item.id !== album.id);
+      albums.value = albums.value.filter(item => item.id !== album.id);
       $q.notify({ type: "positive", message: "Альбом удалён" });
     } catch (err) {
       $q.notify({ type: "negative", message: "Не удалось удалить альбом." });
@@ -182,14 +189,17 @@ async function togglePublish(album: AlbumListItem) {
       message: album.is_published ? "Альбом опубликован" : "Альбом скрыт"
     });
   } catch (err) {
-    $q.notify({ type: "negative", message: "Не удалось изменить статус публикации." });
+    $q.notify({
+      type: "negative",
+      message: "Не удалось изменить статус публикации."
+    });
   }
 }
 
 // --- Загрузка файлов ---
 
 function openUploadTarget(albumId: number) {
-  const target = albums.value.find((item) => item.id === albumId) ?? null;
+  const target = albums.value.find(item => item.id === albumId) ?? null;
   uploadTarget.value = target;
   clearPreviews();
   uploadDialog.value = true;
@@ -236,7 +246,7 @@ function startUpload() {
 
   uploads.enqueue(
     uploadTarget.value.id,
-    previews.value.map((preview) => ({
+    previews.value.map(preview => ({
       file: preview.file,
       rotation: preview.rotation
     }))
@@ -260,7 +270,7 @@ watch(
 );
 
 // Отмена окна не должна оставлять висящие blob-ссылки.
-watch(uploadDialog, (open) => {
+watch(uploadDialog, open => {
   if (!open) clearPreviews();
 });
 
@@ -270,7 +280,10 @@ onMounted(async () => {
     await router.replace({ path: "/gallery" });
     return;
   }
-  await Promise.all([load(), fetchLimits().then((data) => (limits.value = data))]);
+  await Promise.all([
+    load(),
+    fetchLimits().then(data => (limits.value = data))
+  ]);
 });
 </script>
 
@@ -324,14 +337,20 @@ onMounted(async () => {
       <div v-else class="admin-list">
         <div v-for="album in albums" :key="album.id" class="admin-row">
           <div class="admin-row__cover">
-            <img v-if="album.cover_url" :src="album.cover_url" :alt="album.title" />
+            <img
+              v-if="album.cover_url"
+              :src="album.cover_url"
+              :alt="album.title"
+            />
             <q-icon v-else name="image_not_supported" size="24px" />
           </div>
 
           <div class="admin-row__body">
             <div class="admin-row__title">
               {{ album.title }}
-              <span v-if="!album.is_published" class="draft-mark">черновик</span>
+              <span v-if="!album.is_published" class="draft-mark"
+                >черновик</span
+              >
             </div>
             <div class="admin-row__meta">
               {{ album.items_count }} файл(ов) ·
@@ -397,7 +416,7 @@ onMounted(async () => {
             label="Название"
             outlined
             dense
-            :rules="[(value) => !!value.trim() || 'Укажите название']"
+            :rules="[value => !!value.trim() || 'Укажите название']"
           />
 
           <q-input
@@ -460,7 +479,10 @@ onMounted(async () => {
         <div class="app-dialog__body column q-gutter-md">
           <div
             class="dropzone"
-            :class="{ 'dropzone--over': dragOver, 'dropzone--filled': pickedFiles.length }"
+            :class="{
+              'dropzone--over': dragOver,
+              'dropzone--filled': pickedFiles.length
+            }"
             @dragover.prevent="dragOver = true"
             @dragleave.prevent="dragOver = false"
             @drop.prevent="onDrop"

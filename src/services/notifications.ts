@@ -43,11 +43,14 @@ function emit(event: WsEvent) {
 
 function socketUrl(token: string): string {
   const scheme = window.location.protocol === "https:" ? "wss" : "ws";
-  
+
   // Используем специфичный хост для WebSocket, если указан в переменных окружения
   // При запуске через Docker нужно использовать backend:8000 вместо localhost:8080
-  const wsHost = import.meta.env.VITE_WS_HOST || 
-    (window.location.hostname === 'localhost' ? window.location.host : 'backend:8000');
+  const wsHost =
+    import.meta.env.VITE_WS_HOST ||
+    (window.location.hostname === "localhost"
+      ? window.location.host
+      : "backend:8000");
   return `${scheme}://${wsHost}/ws/notifications/?token=${encodeURIComponent(token)}`;
 }
 

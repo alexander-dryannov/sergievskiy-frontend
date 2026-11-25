@@ -74,7 +74,11 @@ function onRetry(task: UploadTask) {
 
 <template>
   <transition name="widget">
-    <div v-if="visible" class="upload-widget" :class="{ 'upload-widget--busy': uploads.isBusy }">
+    <div
+      v-if="visible"
+      class="upload-widget"
+      :class="{ 'upload-widget--busy': uploads.isBusy }"
+    >
       <!-- Свёрнутый вид: количество файлов и общий индикатор -->
       <div class="widget-bar">
         <div class="widget-bar__row">
@@ -85,13 +89,21 @@ function onRetry(task: UploadTask) {
             @click="uploads.expanded = !uploads.expanded"
           >
             <q-icon
-              :name="uploads.isBusy ? 'sync' : uploads.errorCount ? 'warning' : 'task_alt'"
+              :name="
+                uploads.isBusy
+                  ? 'sync'
+                  : uploads.errorCount
+                    ? 'warning'
+                    : 'task_alt'
+              "
               :class="{ spin: uploads.isBusy }"
               size="18px"
             />
             <span class="widget-text">
               <span class="widget-headline">{{ headline }}</span>
-              <span class="widget-progress-num">{{ uploads.overallProgress }}%</span>
+              <span class="widget-progress-num"
+                >{{ uploads.overallProgress }}%</span
+              >
             </span>
             <q-icon
               :name="uploads.expanded ? 'expand_more' : 'expand_less'"
@@ -130,7 +142,9 @@ function onRetry(task: UploadTask) {
               size="14px"
               class="widget-file__kind"
             />
-            <span class="widget-file__name" :title="task.name">{{ task.name }}</span>
+            <span class="widget-file__name" :title="task.name">{{
+              task.name
+            }}</span>
             <span class="widget-file__size">{{ formatBytes(task.size) }}</span>
           </div>
 
@@ -143,10 +157,16 @@ function onRetry(task: UploadTask) {
           />
 
           <div class="widget-file__foot">
-            <span :class="`widget-file__state widget-file__state--${task.state}`">
+            <span
+              :class="`widget-file__state widget-file__state--${task.state}`"
+            >
               {{ stateLabel[task.state] }}
             </span>
-            <span v-if="task.error" class="widget-file__error" :title="task.error">
+            <span
+              v-if="task.error"
+              class="widget-file__error"
+              :title="task.error"
+            >
               {{ task.error }}
             </span>
 
@@ -371,7 +391,9 @@ function onRetry(task: UploadTask) {
 
 .widget-enter-active,
 .widget-leave-active {
-  transition: transform 0.18s ease, opacity 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    opacity 0.18s ease;
 }
 
 .widget-enter-from,

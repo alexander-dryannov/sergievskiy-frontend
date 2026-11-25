@@ -34,40 +34,40 @@ const canEdit = computed(() => auth.isAdmin);
 /** Готовые файлы для публичной сетки: без «в обработке». */
 const readyItems = computed(() => {
   if (!album.value) return [];
-  return album.value.items.filter((item) => item.status === "ready");
+  return album.value.items.filter(item => item.status === "ready");
 });
 
 const imageCount = computed(
-  () => readyItems.value.filter((item) => item.kind === "image").length
+  () => readyItems.value.filter(item => item.kind === "image").length
 );
 
 const videoCount = computed(
-  () => readyItems.value.filter((item) => item.kind === "video").length
+  () => readyItems.value.filter(item => item.kind === "video").length
 );
 
 /** Плитки с учётом выбранного фильтра — он же задаёт набор для лайтбокса. */
 const visibleItems = computed(() => {
   if (kindFilter.value === "all") return readyItems.value;
-  return readyItems.value.filter((item) => item.kind === kindFilter.value);
+  return readyItems.value.filter(item => item.kind === kindFilter.value);
 });
 
 const pendingItems = computed(() => {
   if (!album.value) return [];
   return album.value.items.filter(
-    (item) => item.status === "pending" || item.status === "processing"
+    item => item.status === "pending" || item.status === "processing"
   );
 });
 
 const failedItems = computed(() => {
   if (!album.value) return [];
-  return album.value.items.filter((item) => item.status === "error");
+  return album.value.items.filter(item => item.status === "error");
 });
 
 const albumId = computed(() => Number((route.params as { id?: string }).id));
 
 // Сетка «кирпичной кладкой»: пустот между плитками разных пропорций нет.
 const { containerRef: mediaGridRef, tileStyle } = useMasonryGrid(() =>
-  visibleItems.value.map((item) => item.aspect_ratio)
+  visibleItems.value.map(item => item.aspect_ratio)
 );
 
 async function load() {
@@ -100,7 +100,7 @@ async function onCaptionSaved(item: GalleryItem, caption: string) {
   try {
     await updateGalleryItem(item.id, { caption });
     if (album.value) {
-      const target = album.value.items.find((entry) => entry.id === item.id);
+      const target = album.value.items.find(entry => entry.id === item.id);
       if (target) target.caption = caption;
     }
     $q.notify({ type: "positive", message: "Подпись сохранена" });
@@ -134,7 +134,9 @@ function confirmDelete(item: GalleryItem) {
     try {
       await deleteGalleryItem(item.id);
       if (album.value) {
-        album.value.items = album.value.items.filter((entry) => entry.id !== item.id);
+        album.value.items = album.value.items.filter(
+          entry => entry.id !== item.id
+        );
       }
       $q.notify({ type: "positive", message: "Файл удалён" });
     } catch (err) {
@@ -172,8 +174,21 @@ onMounted(load);
         <q-icon name="error_outline" size="32px" class="state-card__icon" />
         <div class="state-card__text">{{ error }}</div>
         <div class="flex gap-2">
-          <q-btn flat no-caps color="primary" label="Повторить" icon="refresh" @click="load" />
-          <q-btn flat no-caps color="primary" label="К альбомам" @click="goBack" />
+          <q-btn
+            flat
+            no-caps
+            color="primary"
+            label="Повторить"
+            icon="refresh"
+            @click="load"
+          />
+          <q-btn
+            flat
+            no-caps
+            color="primary"
+            label="К альбомам"
+            @click="goBack"
+          />
         </div>
       </div>
 
@@ -282,11 +297,7 @@ onMounted(load);
             </div>
 
             <!-- Действия администратора поверх плитки -->
-            <div
-              v-if="canEdit"
-              class="media-tile__tools"
-              @click.stop
-            >
+            <div v-if="canEdit" class="media-tile__tools" @click.stop>
               <q-btn
                 flat
                 dense
@@ -310,10 +321,17 @@ onMounted(load);
           </div>
         </div>
 
-        <div v-else-if="readyItems.length" class="state-card state-card--inline">
+        <div
+          v-else-if="readyItems.length"
+          class="state-card state-card--inline"
+        >
           <q-icon name="filter_alt_off" size="28px" class="state-card__icon" />
           <div class="state-card__text">
-            {{ kindFilter === "video" ? "В альбоме нет видео." : "В альбоме нет фотографий." }}
+            {{
+              kindFilter === "video"
+                ? "В альбоме нет видео."
+                : "В альбоме нет фотографий."
+            }}
           </div>
         </div>
 
@@ -323,19 +341,33 @@ onMounted(load);
         </div>
 
         <!-- Служебные состояния для администратора -->
-        <div v-if="canEdit && (pendingItems.length || failedItems.length)" class="admin-status">
+        <div
+          v-if="canEdit && (pendingItems.length || failedItems.length)"
+          class="admin-status"
+        >
           <div v-if="pendingItems.length" class="admin-status__row">
             <q-icon name="hourglass_top" size="16px" />
             <span>
-              Обрабатывается файлов: {{ pendingItems.length }} — страница обновится
-              автоматически.
+              Обрабатывается файлов: {{ pendingItems.length }} — страница
+              обновится автоматически.
             </span>
           </div>
-          <div v-for="item in failedItems" :key="item.id" class="admin-status__row admin-status__row--error">
+          <div
+            v-for="item in failedItems"
+            :key="item.id"
+            class="admin-status__row admin-status__row--error"
+          >
             <q-icon name="error_outline" size="16px" />
             <span class="admin-status__name">{{ item.original_name }}</span>
             <span class="admin-status__error">{{ item.error_message }}</span>
-            <q-btn flat dense no-caps size="sm" label="Удалить" @click="confirmDelete(item)" />
+            <q-btn
+              flat
+              dense
+              no-caps
+              size="sm"
+              label="Удалить"
+              @click="confirmDelete(item)"
+            />
           </div>
         </div>
       </template>
@@ -459,7 +491,9 @@ onMounted(load);
   overflow: hidden;
   background: var(--surface-soft);
   cursor: pointer;
-  transition: box-shadow 0.16s ease, transform 0.16s ease;
+  transition:
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
 }
 
 .media-tile:hover {
@@ -542,7 +576,9 @@ onMounted(load);
   border: 2px solid rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(4px);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-  transition: transform 0.16s ease, background-color 0.16s ease;
+  transition:
+    transform 0.16s ease,
+    background-color 0.16s ease;
 }
 
 .media-tile:hover .media-tile__play {

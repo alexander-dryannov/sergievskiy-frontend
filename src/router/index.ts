@@ -38,7 +38,7 @@ export default defineRouter(({ store /* , ssrContext */ }) => {
   // --- Auth guard ---
   // Pinia передаётся явно: роутер создаётся до app.use(store),
   // поэтому опираться на активный инстанс здесь нельзя.
-  Router.beforeEach((to) => {
+  Router.beforeEach(to => {
     const auth = useAuthStore(store);
     const publicPages = ["/login", "/register"];
 

@@ -65,7 +65,10 @@ export async function updateAlbum(
   id: number,
   patch: Partial<AlbumPayload>
 ): Promise<AlbumDetail> {
-  const { data } = await api.patch<AlbumDetail>(`/gallery/albums/${id}/`, patch);
+  const { data } = await api.patch<AlbumDetail>(
+    `/gallery/albums/${id}/`,
+    patch
+  );
   return data;
 }
 
@@ -135,7 +138,7 @@ export function uploadFile(
     const token = localStorage.getItem("access_token");
     if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
 
-    xhr.upload.onprogress = (event) => {
+    xhr.upload.onprogress = event => {
       if (event.lengthComputable && options.onProgress) {
         options.onProgress(Math.round((event.loaded / event.total) * 100));
       }
@@ -185,7 +188,10 @@ export function uploadFile(
   });
 }
 
-export function detectKind(file: File, limits?: UploadLimits): "image" | "video" {
+export function detectKind(
+  file: File,
+  limits?: UploadLimits
+): "image" | "video" {
   if (file.type.startsWith("video/")) return "video";
   if (file.type.startsWith("image/")) return "image";
 

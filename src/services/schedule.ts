@@ -89,7 +89,8 @@ export function todayISO(): string {
 
 // --- Запись: доступно только администраторам ---
 
-export async function fetchServiceKinds(): Promise<ServiceKindOption[]> {  const { data } = await api.get<ServiceKindOption[]>(
+export async function fetchServiceKinds(): Promise<ServiceKindOption[]> {
+  const { data } = await api.get<ServiceKindOption[]>(
     "/schedule/services/kinds/"
   );
   return data;

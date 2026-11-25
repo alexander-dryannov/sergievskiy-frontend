@@ -29,9 +29,8 @@ async function onSubmit() {
     });
     await router.push("/login");
   } catch (err: unknown) {
-    const data = (
-      err as { response?: { data?: Record<string, string[]> } }
-    ).response?.data;
+    const data = (err as { response?: { data?: Record<string, string[]> } })
+      .response?.data;
     let msg = "Ошибка регистрации";
     if (data) {
       const first = Object.values(data)[0];
@@ -65,7 +64,7 @@ async function onSubmit() {
                   v-model="form.first_name"
                   label="Имя"
                   outlined
-                  :rules="[(v) => !!v || 'Укажите имя']"
+                  :rules="[v => !!v || 'Укажите имя']"
                 />
               </div>
               <div class="col-12 col-sm-6">
@@ -78,21 +77,21 @@ async function onSubmit() {
               label="Email"
               type="email"
               outlined
-              :rules="[(v) => !!v || 'Укажите email']"
+              :rules="[v => !!v || 'Укажите email']"
             />
             <q-input
               v-model="form.password"
               label="Пароль"
               type="password"
               outlined
-              :rules="[(v) => (!!v && v.length >= 8) || 'Минимум 8 символов']"
+              :rules="[v => (!!v && v.length >= 8) || 'Минимум 8 символов']"
             />
             <q-input
               v-model="form.password_confirm"
               label="Повторите пароль"
               type="password"
               outlined
-              :rules="[(v) => v === form.password || 'Пароли не совпадают']"
+              :rules="[v => v === form.password || 'Пароли не совпадают']"
             />
 
             <q-btn

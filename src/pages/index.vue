@@ -18,6 +18,7 @@ const navItems = [
   { label: "Главная", icon: "home", to: "/" },
   { label: "Новости", icon: "newspaper", to: "/news" },
   { label: "Расписание", icon: "event", to: "/schedule" },
+  { label: "Духовенство", icon: "church", to: "/clergy" },
   { label: "Галерея", icon: "photo_library", to: "/gallery" },
   { label: "Прихожане", icon: "groups", to: "/community" },
   { label: "О храме", icon: "auto_stories", to: "/about" }
@@ -190,6 +191,13 @@ async function onLogout() {
               <q-icon name="admin_panel_settings" size="20px" />
             </q-item-section>
             <q-item-section>Галерея</q-item-section>
+          </q-item>
+
+          <q-item to="/clergy/admin" clickable v-ripple>
+            <q-item-section avatar>
+              <q-icon name="manage_accounts" size="20px" />
+            </q-item-section>
+            <q-item-section>Духовенство</q-item-section>
           </q-item>
         </q-list>
 

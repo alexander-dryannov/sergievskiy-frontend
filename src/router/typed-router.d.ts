@@ -38,6 +38,8 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | '//(index)'
       | '//about'
+      | '//clergy/'
+      | '//clergy/admin'
       | '//community'
       | '//gallery/'
       | '//gallery/[id]'
@@ -58,6 +60,20 @@ declare module 'vue-router/auto-routes' {
     '//about': RouteRecordInfo<
       '//about',
       '/about',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '//clergy/': RouteRecordInfo<
+      '//clergy/',
+      '/clergy',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '//clergy/admin': RouteRecordInfo<
+      '//clergy/admin',
+      '/clergy/admin',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -164,6 +180,8 @@ declare module 'vue-router/auto-routes' {
         | '/'
         | '//(index)'
         | '//about'
+        | '//clergy/'
+        | '//clergy/admin'
         | '//community'
         | '//gallery/'
         | '//gallery/[id]'
@@ -189,6 +207,22 @@ declare module 'vue-router/auto-routes' {
     'src/pages/index/about.vue': {
       routes:
         | '//about'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/index/clergy/index.vue': {
+      routes:
+        | '//clergy/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/index/clergy/admin.vue': {
+      routes:
+        | '//clergy/admin'
       views:
         | never
       pathParamNames:

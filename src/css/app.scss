@@ -43,14 +43,15 @@
 
   // Тени — тёплые и мягкие, без «грязной» серости
   --shadow-sm: 0 1px 2px rgba(72, 60, 42, 0.05);
-  --shadow: 0 2px 6px rgba(72, 60, 42, 0.05),
-    0 12px 32px -16px rgba(72, 60, 42, 0.18);
-  --shadow-lg: 0 4px 12px rgba(72, 60, 42, 0.06),
-    0 24px 56px -24px rgba(72, 60, 42, 0.22);
+  --shadow:
+    0 2px 6px rgba(72, 60, 42, 0.05), 0 12px 32px -16px rgba(72, 60, 42, 0.18);
+  --shadow-lg:
+    0 4px 12px rgba(72, 60, 42, 0.06), 0 24px 56px -24px rgba(72, 60, 42, 0.22);
 
   // Типографика
-  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue",
-    Arial, sans-serif;
+  --font-sans:
+    "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial,
+    sans-serif;
   --font-serif: "Georgia", "Iowan Old Style", "Times New Roman", serif;
 }
 
@@ -151,7 +152,9 @@ a:hover {
   margin: 2px 10px;
   min-height: 44px;
   color: var(--text-muted);
-  transition: background-color 0.18s ease, color 0.18s ease;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
 }
 
 .q-drawer .q-item:hover {
@@ -313,4 +316,3 @@ a:hover {
   border-color: var(--brand-dark);
   color: #fff;
 }
-

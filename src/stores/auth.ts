@@ -16,9 +16,7 @@ export const useAuthStore = defineStore("auth", () => {
   const user = ref<UserInfo | null>(
     JSON.parse(localStorage.getItem("user") || "null")
   );
-  const accessToken = ref<string | null>(
-    localStorage.getItem("access_token")
-  );
+  const accessToken = ref<string | null>(localStorage.getItem("access_token"));
   const refreshToken = ref<string | null>(
     localStorage.getItem("refresh_token")
   );

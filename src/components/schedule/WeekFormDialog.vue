@@ -95,7 +95,7 @@ async function checkExisting() {
 
 watch(
   () => props.modelValue,
-  (open) => {
+  open => {
     if (open) {
       reset();
       void checkExisting();
@@ -166,8 +166,9 @@ async function onSubmit() {
         <div v-if="isDuplicate && existing" class="dup-hint">
           <q-icon name="warning_amber" size="18px" />
           <div class="dup-hint__text">
-            На эту неделю уже есть седмица — «{{ existing.title ||
-            existing.date_range_display }}».
+            На эту неделю уже есть седмица — «{{
+              existing.title || existing.date_range_display
+            }}».
           </div>
           <q-btn
             flat

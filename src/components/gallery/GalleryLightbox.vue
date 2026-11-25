@@ -47,7 +47,10 @@ async function attachSource(item: GalleryItem) {
         hls.attachMedia(element);
         hls.on(Hls.Events.ERROR, (_event, data) => {
           if (data.fatal) {
-            $q.notify({ type: "negative", message: "Не удалось воспроизвести видео." });
+            $q.notify({
+              type: "negative",
+              message: "Не удалось воспроизвести видео."
+            });
             hls.destroy();
           }
         });

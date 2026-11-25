@@ -10,10 +10,7 @@ withDefaults(
 </script>
 
 <template>
-  <div
-    class="brand-mark"
-    :class="{ 'brand-mark--vertical': vertical }"
-  >
+  <div class="brand-mark" :class="{ 'brand-mark--vertical': vertical }">
     <div
       class="brand-mark__badge"
       :style="{ width: `${size}px`, height: `${size}px` }"

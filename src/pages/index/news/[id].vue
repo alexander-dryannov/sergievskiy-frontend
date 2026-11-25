@@ -80,31 +80,31 @@ onMounted(load);
         <!-- Обернем пост в карточку -->
         <q-card class="post-card q-mb-lg">
           <!-- 1. Заголовок -->
-        <h1 class="news-detail__title">{{ post.title }}</h1>
+          <h1 class="news-detail__title">{{ post.title }}</h1>
 
-        <!-- 2. Мета-данные: дата и время публикации -->
-        <div class="news-detail__meta">
-          <q-icon name="schedule" size="15px" />
-          <span>{{
-            formatDateTime(post.published_at ?? post.created_at)
-          }}</span>
-        </div>
-
-        <!-- 3. Главное изображение на всю ширину контента, 16:9 -->
-        <div class="news-detail__cover">
-          <img
-            v-if="post.cover_full_url"
-            :src="post.cover_full_url"
-            :alt="post.title"
-          />
-          <div v-else class="news-detail__placeholder">
-            <q-icon name="newspaper" size="38px" />
-            <span>Новости</span>
+          <!-- 2. Мета-данные: дата и время публикации -->
+          <div class="news-detail__meta">
+            <q-icon name="schedule" size="15px" />
+            <span>{{
+              formatDateTime(post.published_at ?? post.created_at)
+            }}</span>
           </div>
-        </div>
 
-        <!-- 4. Текст новости -->
-        <div class="news-detail__body" v-html="post.body" />
+          <!-- 3. Главное изображение на всю ширину контента, 16:9 -->
+          <div class="news-detail__cover">
+            <img
+              v-if="post.cover_full_url"
+              :src="post.cover_full_url"
+              :alt="post.title"
+            />
+            <div v-else class="news-detail__placeholder">
+              <q-icon name="newspaper" size="38px" />
+              <span>Новости</span>
+            </div>
+          </div>
+
+          <!-- 4. Текст новости -->
+          <div class="news-detail__body" v-html="post.body" />
         </q-card>
 
         <!-- Комментарии без лишнего разделителя -->
@@ -244,4 +244,3 @@ onMounted(load);
   padding: 24px;
 } */
 </style>
-

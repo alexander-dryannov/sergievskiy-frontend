@@ -57,7 +57,7 @@ const HIDE_EMPTY_KEY = "schedule-hide-empty";
 
 const hideEmpty = ref(localStorage.getItem(HIDE_EMPTY_KEY) === "1");
 
-watch(hideEmpty, (value) => {
+watch(hideEmpty, value => {
   localStorage.setItem(HIDE_EMPTY_KEY, value ? "1" : "0");
 });
 
@@ -74,7 +74,7 @@ const hiddenEmptyCount = computed(() => {
 const visibleDays = computed(() => {
   if (!week.value) return [];
   return hideEmpty.value
-    ? week.value.days.filter((day) => !isEmptyDay(day))
+    ? week.value.days.filter(day => !isEmptyDay(day))
     : week.value.days;
 });
 
@@ -86,21 +86,20 @@ const sortedWeeks = computed(() =>
 
 const currentIndex = computed(() => {
   if (!week.value) return -1;
-  return sortedWeeks.value.findIndex((item) => item.id === week.value?.id);
+  return sortedWeeks.value.findIndex(item => item.id === week.value?.id);
 });
 
 const canPrev = computed(() => currentIndex.value > 0);
 const canNext = computed(
   () =>
-    currentIndex.value >= 0 &&
-    currentIndex.value < sortedWeeks.value.length - 1
+    currentIndex.value >= 0 && currentIndex.value < sortedWeeks.value.length - 1
 );
 
 const todayWeekId = computed(() => {
   const today = todayISO();
   return (
     sortedWeeks.value.find(
-      (item) => item.start_date <= today && today <= item.end_date
+      item => item.start_date <= today && today <= item.end_date
     )?.id ?? null
   );
 });
@@ -121,7 +120,7 @@ const nextMonday = computed(() => {
 });
 
 function syncWeekIntoList(detail: WeekDetail) {
-  const index = weeks.value.findIndex((item) => item.id === detail.id);
+  const index = weeks.value.findIndex(item => item.id === detail.id);
   const listItem: WeekListItem = {
     id: detail.id,
     start_date: detail.start_date,
@@ -177,9 +176,9 @@ async function load() {
     const today = todayISO();
     const target =
       sortedWeeks.value.find(
-        (item) => item.start_date <= today && today <= item.end_date
+        item => item.start_date <= today && today <= item.end_date
       ) ??
-      sortedWeeks.value.find((item) => item.start_date > today) ??
+      sortedWeeks.value.find(item => item.start_date > today) ??
       sortedWeeks.value[sortedWeeks.value.length - 1];
 
     if (target) await selectWeek(target.id);
@@ -237,7 +236,7 @@ function confirmDeleteWeek() {
   }).onOk(async () => {
     try {
       await deleteWeek(target.id);
-      weeks.value = weeks.value.filter((item) => item.id !== target.id);
+      weeks.value = weeks.value.filter(item => item.id !== target.id);
       week.value = null;
       $q.notify({ type: "positive", message: "Седмица удалена" });
       if (sortedWeeks.value.length) {
@@ -260,7 +259,7 @@ function openDay(day: ScheduleDayType) {
 
 async function onDaySaved(saved: ScheduleDayType) {
   if (!week.value) return;
-  const index = week.value.days.findIndex((item) => item.id === saved.id);
+  const index = week.value.days.findIndex(item => item.id === saved.id);
   if (index >= 0) {
     week.value.days[index] = saved;
   }
@@ -268,9 +267,12 @@ async function onDaySaved(saved: ScheduleDayType) {
 
 async function onDayDeleted(deleted: ScheduleDayType) {
   if (!week.value) return;
-  week.value.days = week.value.days.filter((item) => item.id !== deleted.id);
+  week.value.days = week.value.days.filter(item => item.id !== deleted.id);
   if (!week.value.missing_dates.includes(deleted.date)) {
-    week.value.missing_dates = [...week.value.missing_dates, deleted.date].sort();
+    week.value.missing_dates = [
+      ...week.value.missing_dates,
+      deleted.date
+    ].sort();
   }
   syncWeekIntoList(week.value);
 }
@@ -300,11 +302,11 @@ async function onRestoreAllDays() {
   }
 }
 
-watch(canEdit, (allowed) => {
+watch(canEdit, allowed => {
   if (!allowed) editMode.value = false;
 });
 
-watch(editMode, (active) => {
+watch(editMode, active => {
   if (active) void loadKinds();
 });
 
@@ -499,10 +501,7 @@ onMounted(load);
           </div>
         </div>
 
-        <div
-          v-if="hideEmpty && hiddenEmptyCount"
-          class="hidden-hint"
-        >
+        <div v-if="hideEmpty && hiddenEmptyCount" class="hidden-hint">
           <q-icon name="visibility_off" size="16px" />
           <span>
             Скрыто пустых дней: {{ hiddenEmptyCount }}.
@@ -513,7 +512,10 @@ onMounted(load);
         </div>
 
         <!-- Удалённые дни -->
-        <div v-if="canEdit && editMode && missingDates.length" class="missing-block">
+        <div
+          v-if="canEdit && editMode && missingDates.length"
+          class="missing-block"
+        >
           <div class="missing-block__head">
             <div>
               <div class="missing-block__title">Удалённые дни</div>

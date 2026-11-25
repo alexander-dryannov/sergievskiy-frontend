@@ -18,7 +18,7 @@ const error = ref("");
 
 // Плитки альбомов тоже разной высоты — раскладываем «кирпичной кладкой».
 const { containerRef: albumGridRef, tileStyle } = useMasonryGrid(() =>
-  albums.value.map((album) => album.cover_ratio)
+  albums.value.map(album => album.cover_ratio)
 );
 
 async function load() {
@@ -95,7 +95,8 @@ onMounted(load);
           <div class="album-card__overlay">
             <div class="album-card__title">{{ album.title }}</div>
             <div class="album-card__meta">
-              {{ album.items_count }} {{ pluralize(album.items_count, "файл", "файла", "файлов") }}
+              {{ album.items_count }}
+              {{ pluralize(album.items_count, "файл", "файла", "файлов") }}
             </div>
           </div>
         </div>
@@ -173,7 +174,11 @@ onMounted(load);
   flex-direction: column;
   justify-content: flex-end;
   padding: 14px;
-  background: linear-gradient(to top, rgba(30, 28, 24, 0.7) 0%, transparent 60%);
+  background: linear-gradient(
+    to top,
+    rgba(30, 28, 24, 0.7) 0%,
+    transparent 60%
+  );
   color: #fff;
 }
 

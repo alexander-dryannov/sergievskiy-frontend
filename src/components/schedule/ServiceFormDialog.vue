@@ -40,13 +40,11 @@ const error = ref("");
 const isEdit = computed(() => props.service !== null);
 
 const kindOptions = computed(() =>
-  props.kinds.length
-    ? props.kinds
-    : [{ value: "liturgy", label: "Литургия" }]
+  props.kinds.length ? props.kinds : [{ value: "liturgy", label: "Литургия" }]
 );
 
 const kindLabel = computed(
-  () => kindOptions.value.find((item) => item.value === kind.value)?.label ?? ""
+  () => kindOptions.value.find(item => item.value === kind.value)?.label ?? ""
 );
 
 function reset() {
@@ -59,7 +57,7 @@ function reset() {
 
 watch(
   () => props.modelValue,
-  (open) => {
+  open => {
     if (open) reset();
   }
 );
@@ -124,7 +122,11 @@ async function onSubmit() {
         >
           <template #append>
             <q-icon name="schedule" class="cursor-pointer">
-              <q-popup-proxy cover transition-show="scale" transition-hide="scale">
+              <q-popup-proxy
+                cover
+                transition-show="scale"
+                transition-hide="scale"
+              >
                 <q-time v-model="time" format24h class="time-picker" />
               </q-popup-proxy>
             </q-icon>

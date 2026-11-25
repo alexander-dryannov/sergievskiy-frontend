@@ -22,9 +22,7 @@ async function onSubmit() {
     // Возвращаем туда, откуда выкинул guard
     const redirect = route.query.redirect;
     await router.push(
-      typeof redirect === "string" && redirect.startsWith("/")
-        ? redirect
-        : "/"
+      typeof redirect === "string" && redirect.startsWith("/") ? redirect : "/"
     );
   } catch (err: unknown) {
     const msg =
@@ -55,14 +53,14 @@ async function onSubmit() {
               label="Email"
               type="email"
               outlined
-              :rules="[(v) => !!v || 'Укажите email']"
+              :rules="[v => !!v || 'Укажите email']"
             />
             <q-input
               v-model="password"
               label="Пароль"
               type="password"
               outlined
-              :rules="[(v) => !!v || 'Укажите пароль']"
+              :rules="[v => !!v || 'Укажите пароль']"
             />
 
             <q-btn
@@ -147,5 +145,3 @@ async function onSubmit() {
   }
 }
 </style>
-
-
