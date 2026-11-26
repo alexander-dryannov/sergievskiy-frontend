@@ -12,7 +12,7 @@
     />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob: data:; worker-src 'self' blob:;<% if (ctx.dev) { %> connect-src 'self' ws://localhost:*;<% } %>"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' blob: data:; worker-src 'self' blob:; frame-src 'self' https://yandex.ru https://*.yandex.ru https://yandex.com https://*.yandex.com;<% if (ctx.dev) { %> connect-src 'self' ws://localhost:*;<% } %>"
     />
 
     <link
