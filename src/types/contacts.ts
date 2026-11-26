@@ -17,11 +17,21 @@ export interface ContactEmail {
   email: string;
 }
 
+/** Способ отображения карты. */
+export type MapProvider = "" | "yandex" | "osm";
+
 /** Контактная информация храма. */
 export interface ContactInfo {
   address: string;
-  /** iframe-код Яндекс.Карты. */
+  /** Способ показа карты: пусто — без карты. */
+  map_provider: MapProvider;
+  /** iframe-код Яндекс.Карты (для map_provider === "yandex"). */
   yandex_map_iframe: string;
+  /** Координаты для OpenStreetMap (для map_provider === "osm"). */
+  map_lat: number | null;
+  map_lng: number | null;
+  /** Масштаб карты OpenStreetMap. */
+  map_zoom: number;
   phones: ContactPhone[];
   emails: ContactEmail[];
 }
@@ -29,7 +39,11 @@ export interface ContactInfo {
 /** Payload правки (телефоны и email уходят JSON-строками). */
 export interface ContactInfoPayload {
   address: string;
-  yandex_map_iframe: string;
+  map_provider?: MapProvider;
+  yandex_map_iframe?: string;
+  map_lat?: number | null;
+  map_lng?: number | null;
+  map_zoom?: number;
   phones?: ContactPhone[];
   emails?: ContactEmail[];
 }

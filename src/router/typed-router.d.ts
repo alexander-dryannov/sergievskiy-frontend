@@ -41,6 +41,8 @@ declare module 'vue-router/auto-routes' {
       | '//clergy/'
       | '//clergy/admin'
       | '//community'
+      | '//contacts/'
+      | '//contacts/admin'
       | '//gallery/'
       | '//gallery/[id]'
       | '//gallery/admin'
@@ -81,6 +83,20 @@ declare module 'vue-router/auto-routes' {
     '//community': RouteRecordInfo<
       '//community',
       '/community',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '//contacts/': RouteRecordInfo<
+      '//contacts/',
+      '/contacts',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '//contacts/admin': RouteRecordInfo<
+      '//contacts/admin',
+      '/contacts/admin',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -183,6 +199,8 @@ declare module 'vue-router/auto-routes' {
         | '//clergy/'
         | '//clergy/admin'
         | '//community'
+        | '//contacts/'
+        | '//contacts/admin'
         | '//gallery/'
         | '//gallery/[id]'
         | '//gallery/admin'
@@ -231,6 +249,22 @@ declare module 'vue-router/auto-routes' {
     'src/pages/index/community.vue': {
       routes:
         | '//community'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/index/contacts/index.vue': {
+      routes:
+        | '//contacts/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/index/contacts/admin.vue': {
+      routes:
+        | '//contacts/admin'
       views:
         | never
       pathParamNames:

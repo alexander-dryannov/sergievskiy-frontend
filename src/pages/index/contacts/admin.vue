@@ -4,7 +4,7 @@ import { useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import { fetchContacts, updateContacts } from "@/services/contacts";
 import { useAuthStore } from "@/stores/auth";
-import type { ContactEmail, ContactPhone } from "@/types/contacts";
+import type { ContactEmail, ContactPhone, MapProvider } from "@/types/contacts";
 
 const $q = useQuasar();
 const router = useRouter();
@@ -14,9 +14,19 @@ const loading = ref(true);
 const saving = ref(false);
 
 const address = ref("");
+const mapProvider = ref<MapProvider>("");
 const mapIframe = ref("");
+const mapLat = ref<string>("");
+const mapLng = ref<string>("");
+const mapZoom = ref<number>(16);
 const phones = ref<ContactPhone[]>([]);
 const emails = ref<ContactEmail[]>([]);
+
+const mapProviderOptions = [
+  { label: "Без карты", value: "" },
+  { label: "Яндекс.Карта (iframe)", value: "yandex" },
+  { label: "OpenStreetMap (Leaflet)", value: "osm" }
+];
 
 function firstError(error: unknown): string {
   const data = (error as { response?: { data?: unknown } }).response?.data;
@@ -30,14 +40,21 @@ function firstError(error: unknown): string {
   return "Не удалось сохранить изменения.";
 }
 
+function fillForm(data: Awaited<ReturnType<typeof fetchContacts>>) {
+  address.value = data.address;
+  mapProvider.value = data.map_provider;
+  mapIframe.value = data.yandex_map_iframe;
+  mapLat.value = data.map_lat === null ? "" : String(data.map_lat);
+  mapLng.value = data.map_lng === null ? "" : String(data.map_lng);
+  mapZoom.value = data.map_zoom || 16;
+  phones.value = data.phones.map(phone => ({ ...phone }));
+  emails.value = data.emails.map(email => ({ ...email }));
+}
+
 async function load() {
   loading.value = true;
   try {
-    const data = await fetchContacts();
-    address.value = data.address;
-    mapIframe.value = data.yandex_map_iframe;
-    phones.value = data.phones.map(phone => ({ ...phone }));
-    emails.value = data.emails.map(email => ({ ...email }));
+    fillForm(await fetchContacts());
   } catch {
     $q.notify({ type: "negative", message: "Не удалось загрузить контакты." });
   } finally {
@@ -59,11 +76,25 @@ async function save() {
     return;
   }
 
+  const lat = mapLat.value.trim();
+  const lng = mapLng.value.trim();
+  if (mapProvider.value === "osm" && (!lat || !lng)) {
+    $q.notify({
+      type: "warning",
+      message: "Для OpenStreetMap укажите широту и долготу."
+    });
+    return;
+  }
+
   saving.value = true;
   try {
     const data = await updateContacts({
       address: address.value.trim(),
+      map_provider: mapProvider.value,
       yandex_map_iframe: mapIframe.value.trim(),
+      map_lat: lat ? Number(lat) : null,
+      map_lng: lng ? Number(lng) : null,
+      map_zoom: Number(mapZoom.value) || 16,
       phones: phones.value
         .map(phone => ({
           kind: phone.kind.trim(),
@@ -77,10 +108,7 @@ async function save() {
         }))
         .filter(email => email.email)
     });
-    address.value = data.address;
-    mapIframe.value = data.yandex_map_iframe;
-    phones.value = data.phones.map(phone => ({ ...phone }));
-    emails.value = data.emails.map(email => ({ ...email }));
+    fillForm(data);
     $q.notify({ type: "positive", message: "Изменения сохранены" });
   } catch (error) {
     $q.notify({ type: "negative", message: firstError(error) });
@@ -125,19 +153,78 @@ onMounted(async () => {
             hint="Например: г. Москва, ул. Сергия Радонежского, д. 1"
           />
 
-          <div class="editor-card__head editor-card__head--sub">
-            Яндекс.Карта
-          </div>
-          <q-input
-            v-model="mapIframe"
-            label="Код вставки карты"
-            type="textarea"
-            autogrow
+          <div class="editor-card__head editor-card__head--sub">Карта</div>
+          <q-select
+            v-model="mapProvider"
+            :options="mapProviderOptions"
+            label="Способ показа карты"
             outlined
             dense
-            placeholder='<iframe src="https://yandex.ru/map-widget/..." ...></iframe>'
-            hint="Скопируйте HTML-код из конструктора карт Яндекс («Поделиться» → «Код для вставки»)."
+            emit-value
+            map-options
+            options-dense
           />
+
+          <template v-if="mapProvider === 'yandex'">
+            <div class="editor-card__head editor-card__head--sub">
+              Код вставки Яндекс.Карты
+            </div>
+            <q-input
+              v-model="mapIframe"
+              label="Код вставки карты"
+              type="textarea"
+              autogrow
+              outlined
+              dense
+              placeholder='<iframe src="https://yandex.ru/map-widget/..." ...></iframe>'
+              hint="Скопируйте HTML-код из конструктора карт Яндекс («Поделиться» → «Код для вставки»)."
+            />
+          </template>
+
+          <template v-else-if="mapProvider === 'osm'">
+            <div class="editor-card__head editor-card__head--sub">
+              Координаты OpenStreetMap
+            </div>
+            <div class="grid-3">
+              <q-input
+                v-model="mapLat"
+                label="Широта"
+                type="number"
+                step="any"
+                outlined
+                dense
+                placeholder="55.755826"
+              />
+              <q-input
+                v-model="mapLng"
+                label="Долгота"
+                type="number"
+                step="any"
+                outlined
+                dense
+                placeholder="37.617300"
+              />
+              <q-input
+                v-model.number="mapZoom"
+                label="Масштаб"
+                type="number"
+                outlined
+                dense
+                :min="1"
+                :max="19"
+              />
+            </div>
+            <div class="map-note">
+              Координаты можно взять на
+              <a
+                href="https://www.openstreetmap.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >openstreetmap.org</a
+              >
+              (правая кнопка → «Показать адрес»).
+            </div>
+          </template>
         </section>
 
         <!-- Телефоны -->
@@ -301,6 +388,23 @@ onMounted(async () => {
   margin: 18px 0 10px;
 }
 
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.map-note {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--text-faint);
+  line-height: 1.5;
+}
+
+.map-note a {
+  color: var(--brand-dark);
+}
+
 .list-rows {
   display: flex;
   flex-direction: column;
@@ -347,6 +451,10 @@ onMounted(async () => {
 
   .list-row__kind {
     width: 100%;
+  }
+
+  .grid-3 {
+    grid-template-columns: 1fr;
   }
 }
 </style>

@@ -1,12 +1,27 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useMeta } from "quasar";
+import OsmMap from "@/components/contacts/OsmMap.vue";
 import { fetchContacts } from "@/services/contacts";
 import type { ContactInfo } from "@/types/contacts";
 
 const contacts = ref<ContactInfo | null>(null);
 const loading = ref(true);
 const error = ref("");
+
+/** Карта OpenStreetMap готова, когда выбран OSM и заданы координаты. */
+const osmCoords = computed(() => {
+  const data = contacts.value;
+  if (!data || data.map_provider !== "osm") return null;
+  if (data.map_lat === null || data.map_lng === null) return null;
+  return { lat: data.map_lat, lng: data.map_lng, zoom: data.map_zoom || 16 };
+});
+
+const showYandexMap = computed(
+  () =>
+    contacts.value?.map_provider === "yandex" &&
+    contacts.value.yandex_map_iframe.trim() !== ""
+);
 
 useMeta(() => ({
   title: "Контакты",
@@ -136,9 +151,19 @@ onMounted(load);
         </div>
 
         <!-- Карта -->
-        <section v-if="contacts.yandex_map_iframe" class="map-card">
+        <section v-if="showYandexMap || osmCoords" class="map-card">
           <div class="map-card__head">Как нас найти</div>
-          <div class="map-card__frame" v-html="contacts.yandex_map_iframe" />
+          <div
+            v-if="showYandexMap"
+            class="map-card__frame"
+            v-html="contacts.yandex_map_iframe"
+          />
+          <OsmMap
+            v-else-if="osmCoords"
+            :lat="osmCoords.lat"
+            :lng="osmCoords.lng"
+            :zoom="osmCoords.zoom"
+          />
         </section>
       </template>
     </div>

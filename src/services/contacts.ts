@@ -13,7 +13,15 @@ export async function updateContacts(
 ): Promise<ContactInfo> {
   const { data } = await api.patch<ContactInfo>("/contacts/info/", {
     address: payload.address,
-    yandex_map_iframe: payload.yandex_map_iframe,
+    ...(payload.map_provider !== undefined
+      ? { map_provider: payload.map_provider }
+      : {}),
+    ...(payload.yandex_map_iframe !== undefined
+      ? { yandex_map_iframe: payload.yandex_map_iframe }
+      : {}),
+    ...(payload.map_lat !== undefined ? { map_lat: payload.map_lat } : {}),
+    ...(payload.map_lng !== undefined ? { map_lng: payload.map_lng } : {}),
+    ...(payload.map_zoom !== undefined ? { map_zoom: payload.map_zoom } : {}),
     ...(payload.phones !== undefined
       ? { phones: JSON.stringify(payload.phones) }
       : {}),
