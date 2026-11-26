@@ -176,7 +176,7 @@ onMounted(load);
 }
 
 .page-inner {
-  max-width: 1000px;
+  max-width: 1160px;
   margin: 0 auto;
 }
 
@@ -295,8 +295,14 @@ onMounted(load);
 .map-card__frame :deep(iframe) {
   display: block;
   width: 100%;
-  min-height: 360px;
+  min-height: 480px;
   border: 0;
+}
+
+@media (max-width: 700px) {
+  .map-card__frame :deep(iframe) {
+    min-height: 340px;
+  }
 }
 
 /* --- Состояния --- */
