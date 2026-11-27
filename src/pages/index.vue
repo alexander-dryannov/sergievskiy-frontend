@@ -20,9 +20,9 @@ const navItems = [
   { label: "Расписание", icon: "event", to: "/schedule" },
   { label: "Духовенство", icon: "church", to: "/clergy" },
   { label: "Галерея", icon: "photo_library", to: "/gallery" },
-  { label: "Прихожане", icon: "groups", to: "/community" },
-  { label: "Контакты", icon: "contacts", to: "/contacts" },
-  { label: "О храме", icon: "auto_stories", to: "/about" }
+  // { label: "Прихожане", icon: "groups", to: "/community" },
+  { label: "Контакты", icon: "contacts", to: "/contacts" }
+  // { label: "О храме", icon: "auto_stories", to: "/about" }
 ];
 
 // WebSocket-канал модерации держим открытым всё время в макете:

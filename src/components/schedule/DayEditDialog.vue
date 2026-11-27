@@ -41,21 +41,29 @@ const error = ref("");
 
 const local = ref<ScheduleDay | null>(null);
 
+/** Снимок сохранённых значений — с ним сравниваем, чтобы не ложно считать форму изменённой. */
+const baseline = ref({ dedication: "", isFeast: false, note: "" });
+
 const serviceDialog = ref(false);
 const editingService = ref<ScheduleService | null>(null);
 
 const current = computed(() => props.day ?? null);
 const isSunday = computed(() => current.value?.is_sunday ?? false);
 
-const dirty = computed(() => {
-  const source = current.value;
-  if (!source) return false;
-  return (
-    dedication.value !== source.dedication ||
-    isFeast.value !== source.is_feast ||
-    note.value !== source.note
-  );
-});
+const dirty = computed(
+  () =>
+    dedication.value !== baseline.value.dedication ||
+    isFeast.value !== baseline.value.isFeast ||
+    note.value !== baseline.value.note
+);
+
+function rememberBaseline() {
+  baseline.value = {
+    dedication: dedication.value,
+    isFeast: isFeast.value,
+    note: note.value
+  };
+}
 
 function sync() {
   const source = current.value;
@@ -64,6 +72,7 @@ function sync() {
   note.value = source?.note ?? "";
   local.value = source;
   error.value = "";
+  rememberBaseline();
 }
 
 watch(
@@ -103,7 +112,13 @@ async function onSave() {
       is_feast: isFeast.value,
       note: note.value.trim()
     });
+    // Приводим поля к тому, что вернул бэкенд, и фиксируем базовое состояние:
+    // иначе после сохранения форма всё ещё считается изменённой.
+    dedication.value = saved.dedication ?? "";
+    isFeast.value = saved.is_feast ?? false;
+    note.value = saved.note ?? "";
     local.value = saved;
+    rememberBaseline();
     $q.notify({ type: "positive", message: "День сохранён" });
     emit("saved", saved);
   } catch (err) {

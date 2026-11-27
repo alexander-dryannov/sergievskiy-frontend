@@ -52,19 +52,15 @@ const editingDay = ref<ScheduleDayType | null>(null);
 const canEdit = computed(() => auth.isAdmin);
 
 // --- Отображение пустых дней ---
-
-const HIDE_EMPTY_KEY = "schedule-hide-empty";
-
-const hideEmpty = ref(localStorage.getItem(HIDE_EMPTY_KEY) === "1");
-
-watch(hideEmpty, value => {
-  localStorage.setItem(HIDE_EMPTY_KEY, value ? "1" : "0");
-});
+// В обычном режиме дни без богослужений не показываем, а при редактировании
+// седмицы выводим всю неделю, чтобы можно было заполнить любой день.
 
 /** День без богослужений, но воскресенья и праздники оставляем видимыми. */
 function isEmptyDay(day: ScheduleDayType): boolean {
   return day.services.length === 0 && !day.is_highlighted;
 }
+
+const hideEmpty = computed(() => !editMode.value);
 
 const hiddenEmptyCount = computed(() => {
   if (!week.value || !hideEmpty.value) return 0;
@@ -263,6 +259,10 @@ async function onDaySaved(saved: ScheduleDayType) {
   if (index >= 0) {
     week.value.days[index] = saved;
   }
+  // Диалог получает день через props — держим ссылку актуальной после сохранения.
+  if (editingDay.value?.id === saved.id) {
+    editingDay.value = saved;
+  }
 }
 
 async function onDayDeleted(deleted: ScheduleDayType) {
@@ -327,20 +327,6 @@ onMounted(load);
             <span class="legend__dot"></span>
             <span>воскресенье и праздники</span>
           </div>
-
-          <button
-            type="button"
-            class="edit-chip"
-            :class="{ 'edit-chip--active': hideEmpty }"
-            :aria-pressed="hideEmpty"
-            @click="hideEmpty = !hideEmpty"
-          >
-            <q-icon
-              :name="hideEmpty ? 'visibility_off' : 'visibility'"
-              size="16px"
-            />
-            {{ hideEmpty ? "Пустые скрыты" : "Скрыть пустые" }}
-          </button>
 
           <button
             v-if="canEdit"
@@ -501,13 +487,13 @@ onMounted(load);
           </div>
         </div>
 
-        <div v-if="hideEmpty && hiddenEmptyCount" class="hidden-hint">
+        <div v-if="!editMode && hiddenEmptyCount" class="hidden-hint">
           <q-icon name="visibility_off" size="16px" />
           <span>
-            Скрыто пустых дней: {{ hiddenEmptyCount }}.
-            <button type="button" class="link-btn" @click="hideEmpty = false">
-              Показать
-            </button>
+            Дней без богослужений скрыто: {{ hiddenEmptyCount }}.
+            <template v-if="canEdit">
+              При редактировании показывается вся неделя.
+            </template>
           </span>
         </div>
 
@@ -766,22 +752,6 @@ onMounted(load);
   background: var(--surface-soft);
   border: 1px dashed var(--border-strong);
   border-radius: var(--radius);
-}
-
-.link-btn {
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--brand);
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.link-btn:hover {
-  color: var(--brand-dark);
 }
 
 /* --- Удалённые дни --- */

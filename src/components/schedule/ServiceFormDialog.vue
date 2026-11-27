@@ -31,6 +31,7 @@ const $q = useQuasar();
 const QUICK_TIMES = ["06:30", "08:00", "09:00", "10:00", "17:00", "18:00"];
 
 const time = ref("09:00");
+const timeError = ref("");
 const kind = ref("liturgy");
 const title = ref("");
 const note = ref("");
@@ -52,6 +53,7 @@ function reset() {
   kind.value = props.service?.kind ?? "liturgy";
   title.value = props.service?.title ?? "";
   note.value = props.service?.note ?? "";
+  timeError.value = "";
   error.value = "";
 }
 
@@ -72,9 +74,10 @@ function isValidTime(value: string): boolean {
 
 async function onSubmit() {
   if (!isValidTime(time.value)) {
-    error.value = "Укажите время в формате ЧЧ:ММ.";
+    timeError.value = "Укажите время в формате ЧЧ:ММ.";
     return;
   }
+  timeError.value = "";
 
   saving.value = true;
   error.value = "";
@@ -118,7 +121,8 @@ async function onSubmit() {
           mask="##:##"
           fill-mask
           maxlength="5"
-          append-icon="schedule"
+          :error="Boolean(timeError)"
+          :error-message="timeError"
         >
           <template #append>
             <q-icon name="schedule" class="cursor-pointer">
@@ -207,7 +211,6 @@ async function onSubmit() {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: -4px;
 }
 
 .quick-time {
