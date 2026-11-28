@@ -1,26 +1,51 @@
 <script setup lang="ts">
-withDefaults(
+import { computed } from "vue";
+import { useSiteSettingsStore } from "@/stores/siteSettings";
+
+const props = withDefaults(
   defineProps<{
     size?: number;
     subtitle?: boolean;
     vertical?: boolean;
+    /** Локальный заголовок (перебивает настройки сайта). */
+    inlineTitle?: string;
+    /** Локальный подзаголовок (перебивает настройки сайта). */
+    inlineSubtitle?: string;
   }>(),
   { size: 42, subtitle: true, vertical: false }
 );
+
+const site = useSiteSettingsStore();
+
+const title = computed(() => props.inlineTitle || site.settings.site_name);
+const subtitle = computed(() => {
+  if (props.inlineSubtitle) return props.inlineSubtitle;
+  return props.subtitle ? site.settings.site_subtitle : "";
+});
+const icon = computed(() => site.settings.site_icon || "church");
+const logoUrl = computed(() => site.settings.site_logo_url);
 </script>
 
 <template>
   <div class="brand-mark" :class="{ 'brand-mark--vertical': vertical }">
     <div
+      v-if="logoUrl"
+      class="brand-mark__badge brand-mark__badge--image"
+      :style="{ width: `${size}px`, height: `${size}px` }"
+    >
+      <img :src="logoUrl" alt="" />
+    </div>
+    <div
+      v-else
       class="brand-mark__badge"
       :style="{ width: `${size}px`, height: `${size}px` }"
     >
-      <q-icon name="church" :style="{ fontSize: `${size * 0.5}px` }" />
+      <q-icon :name="icon" :style="{ fontSize: `${size * 0.5}px` }" />
     </div>
 
     <div class="brand-mark__text">
-      <div class="brand-mark__title">Сергиевский храм</div>
-      <div v-if="subtitle" class="brand-mark__subtitle">Приходской сайт</div>
+      <div class="brand-mark__title">{{ title }}</div>
+      <div v-if="subtitle" class="brand-mark__subtitle">{{ subtitle }}</div>
     </div>
   </div>
 </template>
@@ -52,9 +77,22 @@ withDefaults(
     var(--brand-soft) 100%
   );
   border: 1px solid rgba(194, 168, 120, 0.35);
+  overflow: hidden;
+}
+
+.brand-mark__badge--image {
+  color: transparent;
+}
+
+.brand-mark__badge--image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .brand-mark__text {
+  flex: 1 1 auto;
   min-width: 0;
 }
 

@@ -1,0 +1,48 @@
+/**
+ * Типы модуля «Настройки сайта».
+ *
+ * Соответствуют сериализатору backend/apps/core/serializers.py.
+ * Раздел — singleton: одна запись с текстами шапки и hero-блока.
+ */
+
+export interface SiteSettings {
+  /** Шапка сайта */
+  site_name: string;
+  site_subtitle: string;
+  site_icon: string;
+  site_logo_url: string;
+  /** Hero-блок на главной */
+  hero_eyebrow: string;
+  hero_title: string;
+  hero_text: string;
+  hero_icon: string;
+  hero_image_url: string;
+  /** Кнопки hero */
+  hero_btn1_label: string;
+  hero_btn1_icon: string;
+  hero_btn1_link: string;
+  hero_btn2_label: string;
+  hero_btn2_icon: string;
+  hero_btn2_link: string;
+}
+
+/** Payload правки: файлы — File, тексты — строки. */
+export interface SiteSettingsPayload {
+  site_name?: string;
+  site_subtitle?: string;
+  site_icon?: string;
+  site_logo?: File | null;
+  remove_site_logo?: boolean;
+  hero_eyebrow?: string;
+  hero_title?: string;
+  hero_text?: string;
+  hero_icon?: string;
+  hero_image?: File | null;
+  remove_hero_image?: boolean;
+  hero_btn1_label?: string;
+  hero_btn1_icon?: string;
+  hero_btn1_link?: string;
+  hero_btn2_label?: string;
+  hero_btn2_icon?: string;
+  hero_btn2_link?: string;
+}

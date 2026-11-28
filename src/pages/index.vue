@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
+import { useSiteSettingsStore } from "@/stores/siteSettings";
 import {
   connect,
   disconnect,
@@ -12,7 +13,11 @@ import UploadWidget from "@/components/gallery/UploadWidget.vue";
 
 const router = useRouter();
 const auth = useAuthStore();
+const site = useSiteSettingsStore();
 const leftDrawerOpen = ref(false);
+
+// Шапка и hero читают настройки из store — грузим их один раз на макет.
+onMounted(() => site.load());
 
 const navItems = [
   { label: "Главная", icon: "home", to: "/" },
@@ -206,6 +211,13 @@ async function onLogout() {
               <q-icon name="contacts" size="20px" />
             </q-item-section>
             <q-item-section>Контакты</q-item-section>
+          </q-item>
+
+          <q-item to="/settings/admin" clickable v-ripple>
+            <q-item-section avatar>
+              <q-icon name="settings" size="20px" />
+            </q-item-section>
+            <q-item-section>Настройки сайта</q-item-section>
           </q-item>
         </q-list>
 

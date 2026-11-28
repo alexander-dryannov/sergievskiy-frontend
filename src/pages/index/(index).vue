@@ -1,7 +1,15 @@
 <script setup lang="ts">
+import { computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
+import { useSiteSettingsStore } from "@/stores/siteSettings";
 
 const router = useRouter();
+const site = useSiteSettingsStore();
+
+// Hero-блок и шапка берут тексты/иконки из «Настроек сайта».
+onMounted(() => site.load());
+
+const hero = computed(() => site.settings);
 
 const sections = [
   {
@@ -19,17 +27,17 @@ const sections = [
     tone: "gold"
   },
   {
-    title: "Творчество прихожан",
-    text: "Работы, услуги и объявления общины.",
-    icon: "groups",
-    to: "/community",
+    title: "Духовенство",
+    text: "Священнослужители храма и их служение.",
+    icon: "church",
+    to: "/clergy",
     tone: "sage"
   },
   {
-    title: "О храме",
-    text: "История, святыни и духовенство.",
-    icon: "auto_stories",
-    to: "/about",
+    title: "Контакты",
+    text: "Адрес, телефоны, почта и карта проезда.",
+    icon: "contacts",
+    to: "/contacts",
     tone: "brand"
   }
 ] as const;
@@ -47,11 +55,10 @@ const services = [
       <!-- Приветствие -->
       <section class="hero">
         <div class="hero__content">
-          <div class="eyebrow q-mb-sm">Приходская жизнь</div>
-          <h1 class="hero__title">Сергиевский храм</h1>
+          <div class="eyebrow q-mb-sm">{{ hero.hero_eyebrow }}</div>
+          <h1 class="hero__title">{{ hero.hero_title }}</h1>
           <p class="hero__text">
-            Дом молитвы и общины. Здесь вы найдёте расписание богослужений,
-            новости прихода и возможность разделить служение с ближними.
+            {{ hero.hero_text }}
           </p>
 
           <div class="hero__actions">
@@ -59,23 +66,29 @@ const services = [
               unelevated
               no-caps
               color="primary"
-              label="Расписание богослужений"
-              icon="event"
-              @click="router.push('/schedule')"
+              :label="hero.hero_btn1_label"
+              :icon="hero.hero_btn1_icon"
+              @click="router.push(hero.hero_btn1_link)"
             />
             <q-btn
               flat
               no-caps
-              label="Новости прихода"
-              icon-right="arrow_forward"
-              @click="router.push('/news')"
+              :label="hero.hero_btn2_label"
+              :icon-right="hero.hero_btn2_icon"
+              @click="router.push(hero.hero_btn2_link)"
             />
           </div>
         </div>
 
         <div class="hero__art" aria-hidden="true">
           <div class="hero__art-glow"></div>
-          <q-icon name="church" class="hero__art-icon" />
+          <img
+            v-if="hero.hero_image_url"
+            :src="hero.hero_image_url"
+            class="hero__art-image"
+            alt=""
+          />
+          <q-icon v-else :name="hero.hero_icon" class="hero__art-icon" />
         </div>
       </section>
 
@@ -232,6 +245,15 @@ const services = [
   font-size: 104px;
   color: var(--brand);
   opacity: 0.75;
+}
+
+.hero__art-image {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
 }
 
 /* --- Заголовки секций --- */
