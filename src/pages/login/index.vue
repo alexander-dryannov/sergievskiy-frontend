@@ -14,6 +14,9 @@ const email = ref("");
 const password = ref("");
 const loading = ref(false);
 
+// Флаг ставит layout/заглушка после загрузки настроек.
+const maintenanceMode = ref(localStorage.getItem("maintenance_mode") === "1");
+
 async function onSubmit() {
   loading.value = true;
   try {
@@ -45,6 +48,14 @@ async function onSubmit() {
           <div class="text-center q-mb-lg">
             <h1 class="auth-title">С возвращением</h1>
             <p class="auth-subtitle">Войдите, чтобы продолжить</p>
+          </div>
+
+          <div v-if="maintenanceMode" class="auth-notice">
+            <q-icon name="construction" size="18px" />
+            <span>
+              На сайте ведутся технические работы. Вход доступен только
+              администраторам.
+            </span>
           </div>
 
           <q-form class="q-gutter-md" @submit="onSubmit">
@@ -111,6 +122,19 @@ async function onSubmit() {
   margin: 0;
   font-size: 0.9rem;
   color: var(--text-muted);
+}
+
+.auth-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: rgba(201, 169, 110, 0.14);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
 }
 
 .auth-foot {

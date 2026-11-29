@@ -41,6 +41,9 @@ const btn2Label = ref("");
 const btn2Icon = ref("");
 const btn2Link = ref("");
 
+// --- Режим «ведутся работы» ---
+const maintenanceMode = ref(false);
+
 const iconOptions = [
   { label: "Храм", value: "church" },
   { label: "Книга", value: "menu_book" },
@@ -80,6 +83,8 @@ function fillForm(data: SiteSettings) {
   btn2Label.value = data.hero_btn2_label;
   btn2Icon.value = data.hero_btn2_icon;
   btn2Link.value = data.hero_btn2_link;
+
+  maintenanceMode.value = !!data.maintenance_mode;
 }
 
 function revokePreview() {
@@ -171,7 +176,8 @@ async function save() {
       hero_btn1_link: btn1Link.value.trim(),
       hero_btn2_label: btn2Label.value.trim(),
       hero_btn2_icon: btn2Icon.value,
-      hero_btn2_link: btn2Link.value.trim()
+      hero_btn2_link: btn2Link.value.trim(),
+      maintenance_mode: maintenanceMode.value
     });
     // Обновляем форму ответом сервера: новые URL файлов, снятые флаги.
     siteLogoFile.value = null;
@@ -179,7 +185,18 @@ async function save() {
     heroImageFile.value = null;
     removeHeroImage.value = false;
     fillForm(site.settings);
-    $q.notify({ type: "positive", message: "Изменения сохранены" });
+    // Синхронизируем флаг режима: гард роутера читает его из localStorage.
+    if (site.settings.maintenance_mode) {
+      localStorage.setItem("maintenance_mode", "1");
+    } else {
+      localStorage.removeItem("maintenance_mode");
+    }
+    $q.notify({
+      type: site.settings.maintenance_mode ? "warning" : "positive",
+      message: site.settings.maintenance_mode
+        ? "Режим работ включён: пользователи разлогинены"
+        : "Изменения сохранены"
+    });
   } catch (error) {
     $q.notify({ type: "negative", message: firstError(error) });
   } finally {
@@ -234,7 +251,9 @@ onBeforeUnmount(revokePreview);
             />
           </div>
 
-          <div class="editor-card__head editor-card__head--sub">Иконка шапки</div>
+          <div class="editor-card__head editor-card__head--sub"
+            >Иконка шапки</div
+          >
           <div class="fields">
             <q-select
               v-model="siteIcon"
@@ -286,16 +305,14 @@ onBeforeUnmount(revokePreview);
                 style="display: none"
                 @change="onSiteLogoPicked"
               />
-              <div class="photo-note">
-                JPG / PNG / WebP / SVG до 10 МБ.
-              </div>
+              <div class="photo-note"> JPG / PNG / WebP / SVG до 10 МБ. </div>
             </div>
           </div>
         </section>
 
         <!-- Hero-блок -->
         <section class="editor-card">
-          <div class="editor-card__head">Hero-блок на главной</div>
+          <div class="editor-card__head">Центральный блок на главной</div>
           <div class="fields">
             <q-input
               v-model="heroEyebrow"
@@ -323,7 +340,9 @@ onBeforeUnmount(revokePreview);
             />
           </div>
 
-          <div class="editor-card__head editor-card__head--sub"> Иконка hero </div>
+          <div class="editor-card__head editor-card__head--sub">
+            Иконка в центральном блоке
+          </div>
           <div class="fields">
             <q-select
               v-model="heroIcon"
@@ -337,7 +356,9 @@ onBeforeUnmount(revokePreview);
             />
           </div>
 
-          <div class="editor-card__head editor-card__head--sub"> Изображение hero </div>
+          <div class="editor-card__head editor-card__head--sub">
+            Изображение центрального блока
+          </div>
           <div class="photo-picker">
             <div class="photo-preview">
               <img
@@ -376,7 +397,7 @@ onBeforeUnmount(revokePreview);
                 @change="onHeroImagePicked"
               />
               <div class="photo-note">
-                JPG / PNG / WebP до 10 МБ. Заменит иконку в hero.
+                JPG / PNG / WebP до 10 МБ. Заменит иконку в центральном блоке.
               </div>
             </div>
           </div>
@@ -384,13 +405,15 @@ onBeforeUnmount(revokePreview);
 
         <!-- Кнопки -->
         <section class="editor-card">
-          <div class="editor-card__head">Кнопки hero</div>
+          <div class="editor-card__head">Кнопки центрального блока</div>
 
-          <div class="editor-card__head editor-card__head--sub">Первая кнопка</div>
+          <div class="editor-card__head editor-card__head--sub"
+            >Первая кнопка</div
+          >
           <div class="fields">
             <q-input
               v-model="btn1Label"
-              label="Лейбл"
+              label="Название"
               outlined
               dense
               maxlength="100"
@@ -411,11 +434,13 @@ onBeforeUnmount(revokePreview);
             />
           </div>
 
-          <div class="editor-card__head editor-card__head--sub">Вторая кнопка</div>
+          <div class="editor-card__head editor-card__head--sub"
+            >Вторая кнопка</div
+          >
           <div class="fields">
             <q-input
               v-model="btn2Label"
-              label="Лейбл"
+              label="Название"
               outlined
               dense
               maxlength="100"
@@ -434,6 +459,24 @@ onBeforeUnmount(revokePreview);
               dense
               maxlength="255"
             />
+          </div>
+        </section>
+
+        <!-- Режим «ведутся работы» -->
+        <section class="editor-card editor-card--warning">
+          <div class="editor-card__head">Ограничение доступа</div>
+          <div class="fields">
+            <q-toggle
+              v-model="maintenanceMode"
+              label="Ведутся работы на сайте"
+              color="negative"
+              tag="label"
+            />
+            <div class="warning-note">
+              Все незалогиненные пользователи и прихожане будут перенаправлены
+              на страницу «Технические работы». Администраторы сохраняют доступ.
+              Токены всех пользователей будут аннулированы.
+            </div>
           </div>
         </section>
 
@@ -502,6 +545,16 @@ onBeforeUnmount(revokePreview);
   letter-spacing: 0.08em;
   color: var(--text-faint);
   margin: 18px 0 10px;
+}
+
+.editor-card--warning {
+  border-color: var(--negative, #c14b4b);
+}
+
+.warning-note {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text-muted);
 }
 
 /* --- Группы полей --- */

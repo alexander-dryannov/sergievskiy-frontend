@@ -24,6 +24,8 @@ export interface SiteSettings {
   hero_btn2_label: string;
   hero_btn2_icon: string;
   hero_btn2_link: string;
+  /** Флаг «На сайте ведутся работы». */
+  maintenance_mode: boolean;
 }
 
 /** Payload правки: файлы — File, тексты — строки. */
@@ -45,4 +47,5 @@ export interface SiteSettingsPayload {
   hero_btn2_label?: string;
   hero_btn2_icon?: string;
   hero_btn2_link?: string;
+  maintenance_mode?: boolean;
 }

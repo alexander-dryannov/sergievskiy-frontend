@@ -1,13 +1,7 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
-import {
-  fetchSiteSettings,
-  updateSiteSettings
-} from "@/services/siteSettings";
-import type {
-  SiteSettings,
-  SiteSettingsPayload
-} from "@/types/siteSettings";
+import { fetchSiteSettings, updateSiteSettings } from "@/services/siteSettings";
+import type { SiteSettings, SiteSettingsPayload } from "@/types/siteSettings";
 
 /** Значения по умолчанию, пока настройки не загружены. */
 const FALLBACK: SiteSettings = {
@@ -27,7 +21,8 @@ const FALLBACK: SiteSettings = {
   hero_btn1_link: "/schedule",
   hero_btn2_label: "Новости прихода",
   hero_btn2_icon: "arrow_forward",
-  hero_btn2_link: "/news"
+  hero_btn2_link: "/news",
+  maintenance_mode: false
 };
 
 /**

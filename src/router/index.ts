@@ -40,7 +40,27 @@ export default defineRouter(({ store /* , ssrContext */ }) => {
   // поэтому опираться на активный инстанс здесь нельзя.
   Router.beforeEach(to => {
     const auth = useAuthStore(store);
+    const maintenanceMode = localStorage.getItem("maintenance_mode") === "1";
     const publicPages = ["/login", "/register"];
+
+    // Режим «ведутся работы»: всех, кроме админов, отправляем на заглушку.
+    // Залогиненного прихожанина при этом разлогиниваем — его токен на
+    // бэкенде уже недействителен (сохранение настроек его аннулирует).
+    // /login остаётся доступным — так админ может войти и выключить режим.
+    if (
+      maintenanceMode &&
+      to.path !== "/maintenance" &&
+      to.path !== "/login" &&
+      !auth.isAdmin
+    ) {
+      if (auth.isAuthenticated) auth.clearAuth();
+      return { path: "/maintenance" };
+    }
+
+    // Админ на странице заглушки — перенаправляем на главную.
+    if (to.path === "/maintenance" && auth.isAdmin) {
+      return { path: "/" };
+    }
 
     if (to.meta.requiresAuth && !auth.isAuthenticated) {
       return { path: "/login", query: { redirect: to.fullPath } };

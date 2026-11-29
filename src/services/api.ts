@@ -9,6 +9,32 @@ const api = axios.create({
 
 // --- JWT-интерцепторы ---
 
+function clearStoredAuth() {
+  localStorage.removeItem("access_token");
+  localStorage.removeItem("refresh_token");
+  localStorage.removeItem("user");
+}
+
+/**
+ * Режим «ведутся работы»: выставляет флаг для гарда роутера и уводит
+ * на заглушку. Возвращает true, если режим включён.
+ */
+async function enterMaintenanceIfNeeded(): Promise<boolean> {
+  try {
+    const { data } = await axios.get(`${API_URL}/settings/`);
+    if (data?.maintenance_mode) {
+      localStorage.setItem("maintenance_mode", "1");
+      if (!window.location.pathname.startsWith("/maintenance")) {
+        window.location.assign("/maintenance");
+      }
+      return true;
+    }
+  } catch {
+    // Настройки недоступны — работаем как обычно.
+  }
+  return false;
+}
+
 api.interceptors.request.use(config => {
   const token = localStorage.getItem("access_token");
   if (token) {
@@ -37,11 +63,15 @@ api.interceptors.response.use(
           originalRequest.headers.Authorization = `Bearer ${data.access}`;
           return api(originalRequest);
         } catch {
-          localStorage.removeItem("access_token");
-          localStorage.removeItem("refresh_token");
-          localStorage.removeItem("user");
-          window.location.reload();
+          clearStoredAuth();
+          // Сессия аннулирована — возможно, включили режим работ.
+          if (!(await enterMaintenanceIfNeeded())) {
+            window.location.reload();
+          }
         }
+      } else {
+        clearStoredAuth();
+        await enterMaintenanceIfNeeded();
       }
     }
 

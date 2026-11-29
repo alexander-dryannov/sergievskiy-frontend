@@ -17,7 +17,27 @@ const site = useSiteSettingsStore();
 const leftDrawerOpen = ref(false);
 
 // Шапка и hero читают настройки из store — грузим их один раз на макет.
-onMounted(() => site.load());
+onMounted(async () => {
+  await site.load();
+  syncMaintenanceMode();
+});
+
+/**
+ * Режим «ведутся работы»: флаг нужен гарду роутера, поэтому дублируем
+ * его в localStorage. Обычного пользователя сразу уводим на заглушку.
+ */
+function syncMaintenanceMode() {
+  const active = !!site.settings.maintenance_mode;
+  if (active) {
+    localStorage.setItem("maintenance_mode", "1");
+    if (!auth.isAdmin) {
+      auth.clearAuth();
+      void router.replace("/maintenance");
+    }
+  } else {
+    localStorage.removeItem("maintenance_mode");
+  }
+}
 
 const navItems = [
   { label: "Главная", icon: "home", to: "/" },
@@ -223,7 +243,7 @@ async function onLogout() {
 
         <q-space />
 
-        <div class="drawer-footer q-pa-md">
+        <!-- <div class="drawer-footer q-pa-md">
           <div class="drawer-footer__card">
             <div class="eyebrow q-mb-xs">Помощь приходу</div>
             <div class="text-body2 muted q-mb-md">
@@ -238,7 +258,7 @@ async function onLogout() {
               class="full-width"
             />
           </div>
-        </div>
+        </div> -->
       </div>
     </q-drawer>
 

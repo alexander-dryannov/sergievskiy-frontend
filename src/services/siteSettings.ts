@@ -36,6 +36,13 @@ function buildFormData(payload: SiteSettingsPayload): FormData {
   if (payload.remove_site_logo) form.append("remove_site_logo", "true");
   if (payload.hero_image) form.append("hero_image", payload.hero_image);
   if (payload.remove_hero_image) form.append("remove_hero_image", "true");
+  // Флаг «ведутся работы» — бинарный, в multipart приходит строкой.
+  if (payload.maintenance_mode !== undefined) {
+    form.append(
+      "maintenance_mode",
+      payload.maintenance_mode ? "true" : "false"
+    );
+  }
   return form;
 }
 
@@ -43,8 +50,12 @@ function buildFormData(payload: SiteSettingsPayload): FormData {
 export async function updateSiteSettings(
   payload: SiteSettingsPayload
 ): Promise<SiteSettings> {
-  const { data } = await api.patch<SiteSettings>("/settings/", buildFormData(payload), {
-    headers: { "Content-Type": "multipart/form-data" }
-  });
+  const { data } = await api.patch<SiteSettings>(
+    "/settings/",
+    buildFormData(payload),
+    {
+      headers: { "Content-Type": "multipart/form-data" }
+    }
+  );
   return data;
 }
