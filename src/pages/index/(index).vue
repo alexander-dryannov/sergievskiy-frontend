@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { useSiteSettingsStore } from "@/stores/siteSettings";
+import { fetchWeek, fetchWeeks, todayISO } from "@/services/schedule";
+import { dayNumber, monthGenitive, parseISODate } from "@/utils/date";
 
 const router = useRouter();
 const site = useSiteSettingsStore();
@@ -10,6 +12,70 @@ const site = useSiteSettingsStore();
 onMounted(() => site.load());
 
 const hero = computed(() => site.settings);
+
+/** Ближайшие богослужения из опубликованного расписания. */
+interface UpcomingService {
+  key: string;
+  date: string;
+  time: string;
+  title: string;
+}
+
+const UPCOMING_LIMIT = 3;
+const WEEKDAYS_SHORT = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+
+const upcoming = ref<UpcomingService[]>([]);
+
+function weekdayShort(iso: string): string {
+  const { year, month, day } = parseISODate(iso);
+  return WEEKDAYS_SHORT[new Date(year, month - 1, day).getDay()] ?? "";
+}
+
+/**
+ * Собирает ближайшие службы из опубликованных седмиц.
+ * Если расписания нет, список остаётся пустым — секция не отображается.
+ */
+async function loadUpcoming() {
+  try {
+    const today = todayISO();
+    const nowTime = new Date().toTimeString().slice(0, 5);
+    const weeks = await fetchWeeks();
+    const candidates = weeks
+      .filter(week => week.end_date >= today)
+      .sort((a, b) => a.start_date.localeCompare(b.start_date))
+      .slice(0, 3);
+
+    const items: UpcomingService[] = [];
+    for (const week of candidates) {
+      if (items.length >= UPCOMING_LIMIT) break;
+      const detail = await fetchWeek(week.id);
+      for (const day of detail.days) {
+        if (items.length >= UPCOMING_LIMIT) break;
+        if (day.date < today) continue;
+        const services = [...day.services].sort((a, b) =>
+          a.time.localeCompare(b.time)
+        );
+        for (const service of services) {
+          if (items.length >= UPCOMING_LIMIT) break;
+          // Сегодняшние службы, которые уже прошли, не показываем.
+          if (day.date === today && service.time <= nowTime) continue;
+          items.push({
+            key: `${day.date}-${service.id}`,
+            date: `${weekdayShort(day.date)}, ${dayNumber(day.date)} ${monthGenitive(day.date)}`,
+            time: service.time,
+            title: service.title || service.kind_display
+          });
+        }
+      }
+    }
+    upcoming.value = items;
+  } catch {
+    // Нет доступа к расписанию — просто не показываем блок.
+    upcoming.value = [];
+  }
+}
+
+onMounted(loadUpcoming);
 
 const sections = [
   {
@@ -41,12 +107,6 @@ const sections = [
     tone: "brand"
   }
 ] as const;
-
-const services = [
-  { date: "сб, 21 ноября", time: "17:00", title: "Всенощное бдение" },
-  { date: "вс, 22 ноября", time: "09:00", title: "Божественная литургия" },
-  { date: "сб, 28 ноября", time: "17:00", title: "Всенощное бдение" }
-];
 </script>
 
 <template>
@@ -127,8 +187,8 @@ const services = [
         </div>
       </section>
 
-      <!-- Ближайшие богослужения -->
-      <section class="q-mt-xl q-mb-xl">
+      <!-- Ближайшие богослужения: блок есть, только если расписание заполнено -->
+      <section v-if="upcoming.length" class="q-mt-xl q-mb-xl">
         <div class="section-head">
           <h2 class="section-title">Ближайшие богослужения</h2>
           <q-btn
@@ -144,8 +204,8 @@ const services = [
 
         <div class="soft-card services">
           <div
-            v-for="(service, index) in services"
-            :key="service.title"
+            v-for="(service, index) in upcoming"
+            :key="service.key"
             class="service"
             :class="{ 'service--divided': index > 0 }"
           >
