@@ -15,7 +15,10 @@ defineEmits<{ select: [] }>();
     @click="$emit('select')"
   >
     <!-- Аватар: подгружаем лёгкую миниатюру, а не полное фото -->
-    <span class="clergy-card__avatar">
+    <span
+      class="clergy-card__avatar"
+      :class="`clergy-card__avatar--${member.photo_shape || 'circle'}`"
+    >
       <img
         v-if="member.photo_avatar_url"
         :src="member.photo_avatar_url"
@@ -91,6 +94,16 @@ defineEmits<{ select: [] }>();
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+/* Форма аватара повторяет выбранный кадр фото */
+.clergy-card__avatar--square,
+.clergy-card__avatar--portrait {
+  border-radius: var(--radius);
+}
+
+.clergy-card__avatar--portrait {
+  width: 40px;
 }
 
 .clergy-card__text {

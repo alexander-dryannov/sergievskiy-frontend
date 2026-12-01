@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { monthGenitive, parseISODate } from "@/utils/date";
+import { formatDayMonth, monthGenitive, parseISODate } from "@/utils/date";
 import type { ClergyMember } from "@/types/clergy";
 
 const props = defineProps<{ member: ClergyMember }>();
@@ -16,9 +16,11 @@ function formatDateOnly(iso: string): string {
   return `${day} ${monthGenitive(iso)} ${year}`;
 }
 
-const nameDayLabel = computed(() =>
-  formatDateOnly(props.member.personal?.name_day ?? "")
-);
+/** День тезоименитства повторяется каждый год — выводим без года. */
+const nameDayLabel = computed(() => {
+  const iso = props.member.personal?.name_day ?? "";
+  return iso ? formatDayMonth(iso) : "";
+});
 const birthDateLabel = computed(() =>
   formatDateOnly(props.member.personal?.birth_date ?? "")
 );

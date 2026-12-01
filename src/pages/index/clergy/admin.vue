@@ -16,6 +16,7 @@ import type {
   EducationEntry
 } from "@/types/clergy";
 import PhotoCropper from "@/components/clergy/PhotoCropper.vue";
+import { parseISODate } from "@/utils/date";
 
 const $q = useQuasar();
 const router = useRouter();
@@ -117,6 +118,32 @@ const previewUrl = computed(
   () => photoPreview.value || (removePhoto.value ? "" : currentPhotoUrl.value)
 );
 
+// --- День тезоименитства: только число и месяц ---
+
+/**
+ * Тезоименитство повторяется каждый год, поэтому в форме вводится ДД.ММ,
+ * а в базу уходит дата с фиксированным годом-заглушкой.
+ */
+const NAME_DAY_YEAR = "2000";
+
+/** YYYY-MM-DD -> «ДД.ММ» для поля формы. */
+function nameDayFromISO(iso: string): string {
+  if (!iso) return "";
+  const { month, day } = parseISODate(iso);
+  if (!month || !day) return "";
+  return `${String(day).padStart(2, "0")}.${String(month).padStart(2, "0")}`;
+}
+
+/** «ДД.ММ» -> YYYY-MM-DD (год-заглушка) или '' для пустого/некорректного. */
+function nameDayToISO(value: string): string {
+  const match = value.trim().match(/^(\d{1,2})\.(\d{1,2})$/);
+  if (!match) return "";
+  const day = Number(match[1]);
+  const month = Number(match[2]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return "";
+  return `${NAME_DAY_YEAR}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
 const titleLabel = computed(() =>
   editingId.value === null
     ? "Новый священнослужитель"
@@ -137,6 +164,48 @@ function firstError(error: unknown): string {
 
 // --- Загрузка ---
 
+/**
+ * Фото конвертируется в Celery-задаче, поэтому сразу после сохранения
+ * статус ещё pending/processing. Опрашиваем список, пока очередь не пуста,
+ * иначе плашка «фото обрабатывается» висит до перезагрузки страницы.
+ */
+const PHOTO_POLL_INTERVAL_MS = 3000;
+const PHOTO_POLL_MAX_ATTEMPTS = 40;
+
+let photoPollTimer: ReturnType<typeof setTimeout> | null = null;
+let photoPollAttempts = 0;
+
+function hasPhotoInProgress(): boolean {
+  return members.value.some(
+    member =>
+      member.photo_status === "pending" || member.photo_status === "processing"
+  );
+}
+
+function stopPhotoPolling() {
+  if (photoPollTimer) {
+    clearTimeout(photoPollTimer);
+    photoPollTimer = null;
+  }
+}
+
+function schedulePhotoPolling() {
+  if (photoPollTimer || mode.value !== "list") return;
+  if (!hasPhotoInProgress()) return;
+  if (photoPollAttempts >= PHOTO_POLL_MAX_ATTEMPTS) return;
+  photoPollTimer = setTimeout(async () => {
+    photoPollTimer = null;
+    if (mode.value !== "list") return;
+    photoPollAttempts += 1;
+    try {
+      members.value = await fetchClergy();
+    } catch {
+      // Сеть пропала — повторим на следующем тике.
+    }
+    schedulePhotoPolling();
+  }, PHOTO_POLL_INTERVAL_MS);
+}
+
 async function load() {
   loading.value = true;
   try {
@@ -148,6 +217,7 @@ async function load() {
     });
   } finally {
     loading.value = false;
+    schedulePhotoPolling();
   }
 }
 
@@ -202,7 +272,7 @@ function openEdit(member: ClergyMember) {
     priest_ordination_date: member.priest_ordination?.date ?? "",
     priest_ordination_bishop: member.priest_ordination?.bishop ?? "",
     priest_ordination_temple: member.priest_ordination?.temple ?? "",
-    name_day: member.personal.name_day,
+    name_day: nameDayFromISO(member.personal.name_day),
     birth_date: member.personal.birth_date,
     is_published: member.is_published,
     sort_order: member.sort_order,
@@ -223,6 +293,7 @@ function cancelEdit() {
   resetPhotoState();
   mode.value = "list";
   editingId.value = null;
+  schedulePhotoPolling();
 }
 
 /** Файл, выбранный пользователем, но ещё не подтверждённый через кроппер */
@@ -255,29 +326,40 @@ function onPhotoPicked(event: Event) {
 
 /** Обрезанное изображение подтверждено — формируем файл для отправки */
 function onCropConfirm(canvas: HTMLCanvasElement) {
-  canvas.toBlob(
-    blob => {
-      if (!blob) {
-        $q.notify({ type: "negative", message: "Не удалось обработать фото." });
-        return;
-      }
-      const file = new File([blob], "photo.webp", { type: "image/webp" });
-      photoFile.value = file;
-      removePhoto.value = false;
-      pendingPhotoFile.value = null;
+  try {
+    canvas.toBlob(
+      blob => {
+        if (!blob) {
+          $q.notify({
+            type: "negative",
+            message: "Не удалось обработать фото."
+          });
+          return;
+        }
+        const file = new File([blob], "photo.webp", { type: "image/webp" });
+        photoFile.value = file;
+        removePhoto.value = false;
+        pendingPhotoFile.value = null;
 
-      if (photoPreview.value) URL.revokeObjectURL(photoPreview.value);
-      photoPreview.value = URL.createObjectURL(blob);
+        if (photoPreview.value) URL.revokeObjectURL(photoPreview.value);
+        photoPreview.value = URL.createObjectURL(blob);
 
-      showCropper.value = false;
-      if (cropSource.value) {
-        URL.revokeObjectURL(cropSource.value);
-        cropSource.value = "";
-      }
-    },
-    "image/webp",
-    0.92
-  );
+        showCropper.value = false;
+        if (cropSource.value) {
+          URL.revokeObjectURL(cropSource.value);
+          cropSource.value = "";
+        }
+      },
+      "image/webp",
+      0.92
+    );
+  } catch {
+    // Кросс-доменное хранилище без CORS: canvas нельзя прочитать.
+    $q.notify({
+      type: "negative",
+      message: "Не удалось обрезать фото. Загрузите файл заново."
+    });
+  }
 }
 
 function cancelCrop() {
@@ -289,11 +371,30 @@ function cancelCrop() {
   }
 }
 
-function reopenCropper() {
-  if (!photoFile.value) return;
+/**
+ * Открывает кроппер: для только что выбранного файла — из него,
+ * для уже сохранённого фото — из текущего изображения.
+ */
+async function reopenCropper() {
   if (cropSource.value) URL.revokeObjectURL(cropSource.value);
-  // Отдельный objectURL, чтобы не освобождать текущее превью
-  cropSource.value = URL.createObjectURL(photoFile.value);
+  cropSource.value = "";
+
+  if (photoFile.value) {
+    cropSource.value = URL.createObjectURL(photoFile.value);
+    showCropper.value = true;
+    return;
+  }
+
+  const url = previewUrl.value;
+  if (!url) return;
+  // Забираем картинку в blob, чтобы canvas не оказался «загрязнённым».
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(String(response.status));
+    cropSource.value = URL.createObjectURL(await response.blob());
+  } catch {
+    cropSource.value = url;
+  }
   showCropper.value = true;
 }
 
@@ -327,6 +428,9 @@ function validate(): string | null {
   if (!form.value.last_name.trim()) return "Укажите фамилию.";
   if (!form.value.first_name.trim()) return "Укажите имя.";
   if (!form.value.position.trim()) return "Укажите должность.";
+  if (form.value.name_day.trim() && !nameDayToISO(form.value.name_day)) {
+    return "День тезоименитства укажите как ДД.ММ, например 25.11.";
+  }
   return null;
 }
 
@@ -368,7 +472,7 @@ function buildPayload(): ClergyMemberPayload {
     priest_ordination_date: form.value.priest_ordination_date,
     priest_ordination_bishop: form.value.priest_ordination_bishop.trim(),
     priest_ordination_temple: form.value.priest_ordination_temple.trim(),
-    name_day: form.value.name_day,
+    name_day: nameDayToISO(form.value.name_day),
     birth_date: form.value.birth_date,
     awards: form.value.awards
       .map(award => ({ year: award.year.trim(), title: award.title.trim() }))
@@ -397,6 +501,9 @@ async function save() {
     }
     await load();
     cancelEdit();
+    // Новая фотография только что ушла в очередь — начинаем опрос заново.
+    photoPollAttempts = 0;
+    schedulePhotoPolling();
   } catch (error) {
     $q.notify({ type: "negative", message: firstError(error) });
   } finally {
@@ -442,7 +549,10 @@ onMounted(async () => {
   await load();
 });
 
-onBeforeUnmount(revokePreview);
+onBeforeUnmount(() => {
+  revokePreview();
+  stopPhotoPolling();
+});
 </script>
 
 <template>
@@ -487,7 +597,10 @@ onBeforeUnmount(revokePreview);
 
         <div v-else class="admin-list">
           <div v-for="member in members" :key="member.id" class="admin-row">
-            <div class="admin-row__photo">
+            <div
+              class="admin-row__photo"
+              :class="`admin-row__photo--${member.photo_shape || 'circle'}`"
+            >
               <img
                 v-if="member.photo_avatar_url"
                 :src="member.photo_avatar_url"
@@ -650,7 +763,7 @@ onBeforeUnmount(revokePreview);
                   @click="photoInput?.click()"
                 />
                 <q-btn
-                  v-if="photoFile"
+                  v-if="photoFile || previewUrl"
                   flat
                   no-caps
                   color="primary"
@@ -940,9 +1053,11 @@ onBeforeUnmount(revokePreview);
               <q-input
                 v-model="form.name_day"
                 label="День тезоименитства"
-                type="date"
                 outlined
                 dense
+                mask="##.##"
+                placeholder="25.11"
+                hint="Только день и месяц, год не нужен"
               />
               <q-input
                 v-model="form.birth_date"
@@ -1102,6 +1217,16 @@ onBeforeUnmount(revokePreview);
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Форма аватара повторяет выбранный кадр фото */
+.admin-row__photo--square,
+.admin-row__photo--portrait {
+  border-radius: var(--radius);
+}
+
+.admin-row__photo--portrait {
+  width: 40px;
 }
 
 .admin-row__body {
