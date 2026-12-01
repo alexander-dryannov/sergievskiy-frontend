@@ -53,7 +53,10 @@ const hasPersonal = computed(
   <article class="clergy-detail">
     <!-- Шапка: базовые поля (фото, сан, ФИО, должность) --- обязательны -->
     <header class="clergy-detail__head">
-      <div class="clergy-detail__photo">
+      <div
+        class="clergy-detail__photo"
+        :class="`clergy-detail__photo--${member.photo_shape || 'circle'}`"
+      >
         <img
           v-if="member.photo_url"
           :src="member.photo_url"
@@ -244,6 +247,16 @@ const hasPersonal = computed(
   display: block;
 }
 
+.clergy-detail__photo--square {
+  border-radius: var(--radius);
+}
+
+.clergy-detail__photo--portrait {
+  width: 90px;
+  height: 120px;
+  border-radius: var(--radius);
+}
+
 .clergy-detail__name {
   margin: 4px 0 2px;
   font-size: clamp(1.3rem, 2.4vw, 1.7rem);
@@ -432,6 +445,11 @@ const hasPersonal = computed(
 
   .clergy-detail__photo {
     width: 88px;
+    height: 88px;
+  }
+
+  .clergy-detail__photo--portrait {
+    width: 66px;
     height: 88px;
   }
 

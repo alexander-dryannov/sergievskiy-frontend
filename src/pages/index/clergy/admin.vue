@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import {
@@ -15,6 +15,7 @@ import type {
   ClergyMemberPayload,
   EducationEntry
 } from "@/types/clergy";
+import PhotoCropper from "@/components/clergy/PhotoCropper.vue";
 
 const $q = useQuasar();
 const router = useRouter();
@@ -103,6 +104,15 @@ const photoPreview = ref("");
 const currentPhotoUrl = ref("");
 const photoInput = ref<HTMLInputElement | null>(null);
 
+/** Форма кадра: круг / квадрат / вертикальный прямоугольник */
+const photoShape = ref<"circle" | "square" | "portrait">("circle");
+
+/** Открыт ли кроппер (после выбора файла) */
+const showCropper = ref(false);
+
+/** URL, который показываем внутри кроппера (objectURL выбранного файла) */
+const cropSource = ref("");
+
 const previewUrl = computed(
   () => photoPreview.value || (removePhoto.value ? "" : currentPhotoUrl.value)
 );
@@ -148,15 +158,25 @@ function revokePreview() {
     URL.revokeObjectURL(photoPreview.value);
     photoPreview.value = "";
   }
+  if (cropSource.value) {
+    URL.revokeObjectURL(cropSource.value);
+    cropSource.value = "";
+  }
+  showCropper.value = false;
+}
+
+function resetPhotoState() {
+  revokePreview();
+  photoFile.value = null;
+  removePhoto.value = false;
+  currentPhotoUrl.value = "";
 }
 
 function openCreate() {
   editingId.value = null;
   form.value = emptyForm();
-  photoFile.value = null;
-  removePhoto.value = false;
-  currentPhotoUrl.value = "";
-  revokePreview();
+  resetPhotoState();
+  photoShape.value = "circle";
   mode.value = "edit";
 }
 
@@ -193,19 +213,20 @@ function openEdit(member: ClergyMember) {
     })),
     awards: member.awards.map(award => ({ ...award }))
   };
-  photoFile.value = null;
-  removePhoto.value = false;
+  resetPhotoState();
   currentPhotoUrl.value = member.photo_url;
-  revokePreview();
+  photoShape.value = member.photo_shape ?? "circle";
   mode.value = "edit";
 }
 
 function cancelEdit() {
-  revokePreview();
-  photoFile.value = null;
+  resetPhotoState();
   mode.value = "list";
   editingId.value = null;
 }
+
+/** Файл, выбранный пользователем, но ещё не подтверждённый через кроппер */
+const pendingPhotoFile = ref<File | null>(null);
 
 function onPhotoPicked(event: Event) {
   const input = event.target as HTMLInputElement;
@@ -220,17 +241,67 @@ function onPhotoPicked(event: Event) {
     $q.notify({ type: "warning", message: "Файл больше 10 МБ." });
     return;
   }
-  revokePreview();
-  photoFile.value = file;
+  // Закрываем прошлый кроппер и освобождаем ресурсы
+  if (cropSource.value) URL.revokeObjectURL(cropSource.value);
+  if (photoPreview.value) {
+    URL.revokeObjectURL(photoPreview.value);
+    photoPreview.value = "";
+  }
+  pendingPhotoFile.value = file;
   removePhoto.value = false;
-  photoPreview.value = URL.createObjectURL(file);
+  cropSource.value = URL.createObjectURL(file);
+  showCropper.value = true;
+}
+
+/** Обрезанное изображение подтверждено — формируем файл для отправки */
+function onCropConfirm(canvas: HTMLCanvasElement) {
+  canvas.toBlob(
+    blob => {
+      if (!blob) {
+        $q.notify({ type: "negative", message: "Не удалось обработать фото." });
+        return;
+      }
+      const file = new File([blob], "photo.webp", { type: "image/webp" });
+      photoFile.value = file;
+      removePhoto.value = false;
+      pendingPhotoFile.value = null;
+
+      if (photoPreview.value) URL.revokeObjectURL(photoPreview.value);
+      photoPreview.value = URL.createObjectURL(blob);
+
+      showCropper.value = false;
+      if (cropSource.value) {
+        URL.revokeObjectURL(cropSource.value);
+        cropSource.value = "";
+      }
+    },
+    "image/webp",
+    0.92
+  );
+}
+
+function cancelCrop() {
+  showCropper.value = false;
+  pendingPhotoFile.value = null;
+  if (cropSource.value) {
+    URL.revokeObjectURL(cropSource.value);
+    cropSource.value = "";
+  }
+}
+
+function reopenCropper() {
+  if (!photoFile.value) return;
+  if (cropSource.value) URL.revokeObjectURL(cropSource.value);
+  // Отдельный objectURL, чтобы не освобождать текущее превью
+  cropSource.value = URL.createObjectURL(photoFile.value);
+  showCropper.value = true;
 }
 
 function removeCurrentPhoto() {
-  revokePreview();
-  photoFile.value = null;
-  removePhoto.value = currentPhotoUrl.value !== "";
-  currentPhotoUrl.value = "";
+  const hadExisting = currentPhotoUrl.value !== "";
+  resetPhotoState();
+  // Отмечаем удаление только если было загруженное ранее фото
+  removePhoto.value = hadExisting;
 }
 
 // --- Динамические списки ---
@@ -267,6 +338,7 @@ function buildPayload(): ClergyMemberPayload {
     patronymic: form.value.patronymic.trim(),
     position: form.value.position.trim(),
     remove_photo: removePhoto.value,
+    photo_shape: photoShape.value,
     roles: form.value.roles.map(role => role.trim()).filter(Boolean),
     deanery: form.value.deanery.trim(),
     current_position: form.value.current_position.trim(),
@@ -544,8 +616,24 @@ onBeforeUnmount(revokePreview);
             </div>
 
             <div class="editor-card__head editor-card__head--sub"> Фото </div>
-            <div class="photo-picker">
-              <div class="photo-preview">
+
+            <!-- Режим кадрирования -->
+            <div v-if="showCropper" class="photo-cropper-wrap">
+              <PhotoCropper
+                :src="cropSource"
+                :shape="photoShape"
+                @update:shape="photoShape = $event"
+                @confirm="onCropConfirm"
+                @cancel="cancelCrop"
+              />
+            </div>
+
+            <!-- Обычный режим: превью + действия -->
+            <div v-else class="photo-picker">
+              <div
+                class="photo-preview"
+                :class="`photo-preview--${photoShape}`"
+              >
                 <img v-if="previewUrl" :src="previewUrl" alt="Фото" />
                 <div v-else class="photo-preview__empty">
                   <q-icon name="person" size="28px" />
@@ -560,6 +648,15 @@ onBeforeUnmount(revokePreview);
                   icon="image"
                   label="Выбрать файл"
                   @click="photoInput?.click()"
+                />
+                <q-btn
+                  v-if="photoFile"
+                  flat
+                  no-caps
+                  color="primary"
+                  icon="crop"
+                  label="Изменить кадр"
+                  @click="reopenCropper"
                 />
                 <q-btn
                   v-if="previewUrl"
@@ -578,8 +675,8 @@ onBeforeUnmount(revokePreview);
                   @change="onPhotoPicked"
                 />
                 <div class="photo-note">
-                  JPG/PNG/WebP до 10 МБ. Сервер обрежет по центру в квадрат и
-                  сохранит в WebP.
+                  JPG/PNG/WebP до 10 МБ. Выберите форму кадра и перетащите фото,
+                  чтобы показать нужный фрагмент.
                 </div>
               </div>
             </div>
@@ -1122,6 +1219,16 @@ onBeforeUnmount(revokePreview);
   background: var(--bg-soft);
 }
 
+.photo-preview--square {
+  border-radius: var(--radius);
+}
+
+.photo-preview--portrait {
+  width: 90px;
+  height: 120px;
+  border-radius: var(--radius);
+}
+
 .photo-preview img {
   width: 100%;
   height: 100%;
@@ -1154,6 +1261,12 @@ onBeforeUnmount(revokePreview);
   font-size: 0.76rem;
   color: var(--text-faint);
   line-height: 1.5;
+}
+
+.photo-cropper-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
 }
 
 /* --- Динамические списки --- */

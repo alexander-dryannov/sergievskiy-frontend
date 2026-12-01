@@ -32,6 +32,9 @@ export interface PersonalInfo {
   birth_date: string;
 }
 
+/** Форма кадра фото: круг, квадрат или вертикальный прямоугольник. */
+export type PhotoShape = "circle" | "square" | "portrait";
+
 /** Полный профиль священнослужителя. */
 export interface ClergyMember {
   id: number;
@@ -46,6 +49,7 @@ export interface ClergyMember {
   surname_name: string;
   photo_url: string;
   photo_avatar_url: string;
+  photo_shape: PhotoShape;
   roles: string[];
   deanery: string;
   current_position: string;
@@ -83,6 +87,8 @@ export interface ClergyMemberPayload {
   position: string;
   /** Удалить текущее фото (multipart не передаёт null в FileField). */
   remove_photo?: boolean;
+  /** Форма кадра фото. */
+  photo_shape?: PhotoShape;
   roles?: string[];
   deanery: string;
   current_position: string;

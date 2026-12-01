@@ -43,7 +43,8 @@ function buildFormData(
     "priest_ordination_bishop",
     "priest_ordination_temple",
     "name_day",
-    "birth_date"
+    "birth_date",
+    "photo_shape"
   ] as const;
   for (const key of strings) {
     const value = payload[key];
