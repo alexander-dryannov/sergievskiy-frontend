@@ -84,7 +84,7 @@ function onActivate() {
 <style scoped>
 .day {
   display: grid;
-  grid-template-columns: 92px 1fr;
+  grid-template-columns: 112px 1fr;
   gap: 20px;
   padding: 18px 22px;
   background: var(--surface);
@@ -154,7 +154,7 @@ function onActivate() {
 .day__weekday {
   font-size: 0.72rem;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.04em;
   color: var(--text-faint);
   margin-top: 8px;
 }
