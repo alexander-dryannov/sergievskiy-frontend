@@ -64,7 +64,8 @@ function onActivate() {
       </div>
 
       <div v-if="day.services.length" class="day__services">
-        <div v-for="service in day.services" :key="service.id" class="service">
+        <div v-for="service in day.services" :key="service.id" class="service"
+          :class="{ 'service--feast': service.is_feast }">
           <span class="service__time">{{ service.time }}</span>
           <span class="service__kind">{{ service.kind_display }}</span>
           <span v-if="service.title" class="service__title">
@@ -234,6 +235,19 @@ function onActivate() {
 
 .service__kind {
   color: var(--text);
+}
+
+.service--feast .service__time,
+.service--feast .service__kind,
+.service--feast .service__title {
+  color: var(--negative);
+}
+
+/* В выделенном дне все службы красные — для обратной совместимости. */
+.day--highlight .service__time,
+.day--highlight .service__kind,
+.day--highlight .service__title {
+  color: var(--negative);
 }
 
 .service__title {

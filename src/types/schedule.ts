@@ -6,6 +6,7 @@ export interface ScheduleService {
   kind_display: string;
   title: string;
   note: string;
+  is_feast: boolean;
 }
 
 export interface ScheduleDay {
@@ -66,6 +67,7 @@ export interface ServicePayload {
   kind: string;
   title?: string;
   note?: string;
+  is_feast?: boolean;
 }
 
 /** Ошибка валидации DRF: поле -> список сообщений. */

@@ -35,6 +35,7 @@ const timeError = ref("");
 const kind = ref("liturgy");
 const title = ref("");
 const note = ref("");
+const isFeast = ref(false);
 const saving = ref(false);
 const error = ref("");
 
@@ -53,6 +54,7 @@ function reset() {
   kind.value = props.service?.kind ?? "liturgy";
   title.value = props.service?.title ?? "";
   note.value = props.service?.note ?? "";
+  isFeast.value = props.service?.is_feast ?? false;
   timeError.value = "";
   error.value = "";
 }
@@ -86,7 +88,8 @@ async function onSubmit() {
       time: time.value,
       kind: kind.value,
       title: title.value.trim(),
-      note: note.value.trim()
+      note: note.value.trim(),
+      is_feast: isFeast.value
     };
     const saved = isEdit.value
       ? await updateService(props.service?.id as number, payload)
@@ -179,6 +182,17 @@ async function onSubmit() {
           autogrow
         />
 
+        <div class="feast-row" :class="{ 'feast-row--on': isFeast }">
+          <div class="feast-row__text">
+            <div class="feast-row__title">Праздничное богослужение</div>
+            <div class="feast-row__hint">
+              Выделит это богослужение красным. Например, вечерня накануне
+              праздника относится к следующему дню.
+            </div>
+          </div>
+          <q-toggle v-model="isFeast" color="negative" keep-color />
+        </div>
+
         <div v-if="error" class="form-error">
           <q-icon name="error_outline" size="18px" />
           <span>{{ error }}</span>
@@ -205,6 +219,40 @@ async function onSubmit() {
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
+}
+
+.feast-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.feast-row--on {
+  background: rgba(180, 103, 106, 0.08);
+  border-color: rgba(180, 103, 106, 0.3);
+}
+
+.feast-row__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.feast-row__title {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.feast-row__hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
 }
 
 .quick-times {

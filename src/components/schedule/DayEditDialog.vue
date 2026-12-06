@@ -283,6 +283,7 @@ function confirmDeleteDay() {
               v-for="service in local?.services"
               :key="service.id"
               class="service-row"
+              :class="{ 'service-row--feast': service.is_feast }"
             >
               <span class="service-row__time">{{ service.time }}</span>
               <div class="service-row__body">
@@ -471,6 +472,16 @@ function confirmDeleteDay() {
 }
 
 .service-row__remove:hover {
+  color: var(--negative);
+}
+
+.service-row--feast {
+  border-color: rgba(180, 103, 106, 0.3);
+  background: rgba(180, 103, 106, 0.04);
+}
+
+.service-row--feast .service-row__time,
+.service-row--feast .service-row__kind {
   color: var(--negative);
 }
 
