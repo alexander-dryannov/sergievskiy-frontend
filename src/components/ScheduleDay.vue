@@ -64,8 +64,12 @@ function onActivate() {
       </div>
 
       <div v-if="day.services.length" class="day__services">
-        <div v-for="service in day.services" :key="service.id" class="service"
-          :class="{ 'service--feast': service.is_feast }">
+        <div
+          v-for="service in day.services"
+          :key="service.id"
+          class="service"
+          :class="{ 'service--feast': service.is_feast }"
+        >
           <span class="service__time">{{ service.time }}</span>
           <span class="service__kind">{{ service.kind_display }}</span>
           <span v-if="service.title" class="service__title">

@@ -286,6 +286,8 @@ const sections = [
   width: 190px;
   height: 190px;
   margin-left: auto;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
 }
 
 .hero__art-glow {
@@ -308,12 +310,14 @@ const sections = [
 }
 
 .hero__art-image {
-  position: relative;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: var(--radius-pill);
+  object-position: center;
   border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
 }
 
 /* --- Заголовки секций --- */

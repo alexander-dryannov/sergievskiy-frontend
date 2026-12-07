@@ -51,6 +51,7 @@ declare module 'vue-router/auto-routes' {
       | '//news/admin'
       | '//profile'
       | '//schedule'
+      | '//settings/admin'
     >,
     '//(index)': RouteRecordInfo<
       '//(index)',
@@ -157,6 +158,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '//settings/admin': RouteRecordInfo<
+      '//settings/admin',
+      '/settings/admin',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/[...path]': RouteRecordInfo<
       '/[...path]',
       '/:path(.*)',
@@ -167,6 +175,13 @@ declare module 'vue-router/auto-routes' {
     '/login/': RouteRecordInfo<
       '/login/',
       '/login',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/maintenance': RouteRecordInfo<
+      '/maintenance',
+      '/maintenance',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -209,6 +224,7 @@ declare module 'vue-router/auto-routes' {
         | '//news/admin'
         | '//profile'
         | '//schedule'
+        | '//settings/admin'
       views:
         | 'default'
       pathParamNames:
@@ -334,6 +350,14 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/index/settings/admin.vue': {
+      routes:
+        | '//settings/admin'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/[...path].vue': {
       routes:
         | '/[...path]'
@@ -345,6 +369,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/login/index.vue': {
       routes:
         | '/login/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/maintenance.vue': {
+      routes:
+        | '/maintenance'
       views:
         | never
       pathParamNames:
