@@ -4,7 +4,11 @@ import { useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import { useSiteSettingsStore } from "@/stores/siteSettings";
-import type { SiteSettings, HeroImageShape } from "@/types/siteSettings";
+import type {
+  SiteSettings,
+  HeroImageShape,
+  HeroImageFit
+} from "@/types/siteSettings";
 import HeroImageCropper from "@/components/settings/HeroImageCropper.vue";
 
 const $q = useQuasar();
@@ -35,6 +39,7 @@ const heroImagePreview = ref("");
 const heroImageInput = ref<HTMLInputElement | null>(null);
 const heroImageShape = ref<HeroImageShape>("circle");
 const heroImageCrop = ref({ x: 0.5, y: 0.5, width: 1, height: 1 });
+const heroImageFit = ref<HeroImageFit>("blend");
 
 const shapeOptions: { label: string; value: HeroImageShape }[] = [
   { label: "Круг", value: "circle" },
@@ -43,6 +48,11 @@ const shapeOptions: { label: string; value: HeroImageShape }[] = [
   { label: "Квадрат", value: "square" },
   { label: "Прямоугольник", value: "rectangle" },
   { label: "Вертикальный", value: "vertical" }
+];
+
+const fitOptions: { label: string; value: HeroImageFit }[] = [
+  { label: "Вписать в дизайн", value: "blend" },
+  { label: "Как есть", value: "plain" }
 ];
 
 // --- Кнопки ---
@@ -89,6 +99,7 @@ function fillForm(data: SiteSettings) {
   heroIcon.value = data.hero_icon || "church";
   heroImagePreview.value = data.hero_image_url;
   heroImageShape.value = data.hero_image_shape || "circle";
+  heroImageFit.value = data.hero_image_fit || "blend";
   const crop = data.hero_image_crop;
   heroImageCrop.value =
     crop && typeof crop.width === "number"
@@ -191,6 +202,7 @@ async function save() {
       remove_hero_image: removeHeroImage.value,
       hero_image_shape: heroImageShape.value,
       hero_image_crop: heroImageCrop.value,
+      hero_image_fit: heroImageFit.value,
       hero_btn1_label: btn1Label.value.trim(),
       hero_btn1_icon: btn1Icon.value,
       hero_btn1_link: btn1Link.value.trim(),
@@ -435,6 +447,32 @@ onBeforeUnmount(revokePreview);
               ></span>
               <span class="shape-option__label">{{ option.label }}</span>
             </button>
+          </div>
+
+          <div class="editor-card__head editor-card__head--sub">
+            Вписывание в дизайн
+          </div>
+          <div class="shape-picker">
+            <button
+              v-for="option in fitOptions"
+              :key="option.value"
+              type="button"
+              class="shape-option"
+              :class="{
+                'shape-option--active': heroImageFit === option.value
+              }"
+              @click="heroImageFit = option.value"
+            >
+              <span
+                class="fit-option__thumb"
+                :class="`fit-option__thumb--${option.value}`"
+              ></span>
+              <span class="shape-option__label">{{ option.label }}</span>
+            </button>
+          </div>
+          <div class="photo-note">
+            «Вписать в дизайн» добавляет снимку тёплое паспарту и лёгкую вуаль
+            по краям. «Как есть» оставляет исходную картинку в тонкой рамке.
           </div>
         </section>
 
@@ -734,6 +772,27 @@ onBeforeUnmount(revokePreview);
 
 .shape-option__label {
   line-height: 1;
+}
+
+/* --- Вписывание изображения --- */
+
+.fit-option__thumb {
+  display: block;
+  width: 34px;
+  height: 24px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #c2a878, #4c6e8b);
+}
+
+.fit-option__thumb--blend {
+  box-shadow:
+    0 0 0 3px var(--surface-soft),
+    0 0 0 4px rgba(194, 168, 120, 0.45);
+  filter: saturate(0.92) contrast(0.97);
+}
+
+.fit-option__thumb--plain {
+  border: 1px solid var(--border-strong);
 }
 
 .editor-actions {

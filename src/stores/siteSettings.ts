@@ -18,6 +18,7 @@ const FALLBACK: SiteSettings = {
   hero_image_url: "",
   hero_image_shape: "circle",
   hero_image_crop: { x: 0.5, y: 0.5, width: 1, height: 1 },
+  hero_image_fit: "blend",
   hero_btn1_label: "Расписание богослужений",
   hero_btn1_icon: "event",
   hero_btn1_link: "/schedule",

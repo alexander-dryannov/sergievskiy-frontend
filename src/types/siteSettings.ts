@@ -14,6 +14,14 @@ export type HeroImageShape =
   | "vertical";
 
 /**
+ * Оформление hero-изображения.
+ *
+ * blend — вписано в дизайн: паспарту, вуаль по краям, приглушённый цвет.
+ * plain — исходная картинка в тонкой рамке.
+ */
+export type HeroImageFit = "blend" | "plain";
+
+/**
  * Кадрирование hero-изображения.
  *
  * x, y — положение кадра внутри «запаса» перетаскивания (0.5 — центр),
@@ -40,6 +48,7 @@ export interface SiteSettings {
   hero_image_url: string;
   hero_image_shape: HeroImageShape;
   hero_image_crop: HeroImageCrop;
+  hero_image_fit: HeroImageFit;
   /** Кнопки hero */
   hero_btn1_label: string;
   hero_btn1_icon: string;
@@ -66,6 +75,7 @@ export interface SiteSettingsPayload {
   remove_hero_image?: boolean;
   hero_image_shape?: HeroImageShape;
   hero_image_crop?: HeroImageCrop;
+  hero_image_fit?: HeroImageFit;
   hero_btn1_label?: string;
   hero_btn1_icon?: string;
   hero_btn1_link?: string;

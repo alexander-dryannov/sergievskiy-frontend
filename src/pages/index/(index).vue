@@ -176,7 +176,12 @@ const sections = [
           </div>
         </div>
 
-        <div class="hero__art" aria-hidden="true" :style="heroArtShape">
+        <div
+          class="hero__art"
+          :class="`hero__art--${hero.hero_image_fit || 'blend'}`"
+          aria-hidden="true"
+          :style="heroArtShape"
+        >
           <div class="hero__art-glow"></div>
           <template v-if="hero.hero_image_url">
             <div class="hero__art-shape">
@@ -333,6 +338,17 @@ const sections = [
     border-radius 0.25s ease;
 }
 
+/* «Вписать в дизайн»: мягкое паспарту вместо жёсткой рамки — тёплое поле
+   и тонкая золотая линия отделяют снимок от карточки, не спорят с ней. */
+.hero__art--blend {
+  border-color: transparent;
+  background: var(--surface-soft);
+  box-shadow:
+    0 0 0 6px var(--surface-soft),
+    0 0 0 7px rgba(194, 168, 120, 0.35),
+    0 16px 32px -20px rgba(72, 60, 42, 0.32);
+}
+
 .hero__art-glow {
   position: absolute;
   inset: 0;
@@ -351,6 +367,22 @@ const sections = [
   border-radius: inherit;
 }
 
+/* Лёгкая вуаль по краям: снимок «оседает» в паспарту, а не обрывается. */
+.hero__art--blend .hero__art-shape::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      115% 110% at 50% 42%,
+      rgba(252, 250, 245, 0) 52%,
+      rgba(72, 60, 42, 0.16) 100%
+    ),
+    rgba(194, 168, 120, 0.06);
+}
+
 .hero__art-icon {
   position: relative;
   font-size: 104px;
@@ -366,6 +398,11 @@ const sections = [
   object-position: center;
   will-change: transform;
   max-width: none;
+}
+
+/* Чуть приглушаем снимок под спокойную палитру сайта. */
+.hero__art--blend .hero__art-image {
+  filter: saturate(0.92) contrast(0.97);
 }
 
 /* --- Заголовки секций --- */

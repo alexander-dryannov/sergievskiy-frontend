@@ -39,6 +39,9 @@ function buildFormData(payload: SiteSettingsPayload): FormData {
   if (payload.hero_image_shape) {
     form.append("hero_image_shape", payload.hero_image_shape);
   }
+  if (payload.hero_image_fit) {
+    form.append("hero_image_fit", payload.hero_image_fit);
+  }
   if (payload.hero_image_crop) {
     form.append("hero_image_crop", JSON.stringify(payload.hero_image_crop));
   }
