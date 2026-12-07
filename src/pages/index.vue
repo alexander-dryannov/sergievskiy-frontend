@@ -84,6 +84,12 @@ async function onLogout() {
   await auth.logout();
   await router.push("/login");
 }
+
+/** Переход из меню: на телефоне drawer нужно закрыть вручную. */
+function goTo(path: string) {
+  leftDrawerOpen.value = false;
+  void router.push(path);
+}
 </script>
 
 <template>
@@ -100,7 +106,10 @@ async function onLogout() {
           @click="leftDrawerOpen = !leftDrawerOpen"
         />
 
-        <router-link to="/" class="text-decoration-none flex items-center">
+        <router-link
+          to="/"
+          class="text-decoration-none flex items-center header-brand"
+        >
           <BrandMark :size="40" />
         </router-link>
 
@@ -146,23 +155,29 @@ async function onLogout() {
           </q-btn>
         </template>
 
-        <!-- Аноним -->
+        <!-- Аноним: на телефоне кнопки живут в меню, в шапке — от планшета -->
         <template v-else>
-          <q-btn
-            flat
-            no-caps
-            label="Войти"
-            class="q-px-sm"
-            @click="router.push('/login')"
-          />
-          <q-btn
-            unelevated
-            no-caps
-            label="Регистрация"
-            color="primary"
-            class="q-ml-xs q-px-md"
-            @click="router.push('/register')"
-          />
+          <div class="gt-xs flex items-center">
+            <q-btn
+              flat
+              dense
+              no-caps
+              icon="login"
+              label="Войти"
+              class="header-action q-px-sm"
+              @click="router.push('/login')"
+            />
+            <q-btn
+              unelevated
+              dense
+              no-caps
+              icon="person_add"
+              label="Регистрация"
+              color="primary"
+              class="header-action q-ml-xs q-px-md"
+              @click="router.push('/register')"
+            />
+          </div>
         </template>
       </q-toolbar>
     </q-header>
@@ -219,6 +234,13 @@ async function onLogout() {
             <q-item-section>Галерея</q-item-section>
           </q-item>
 
+          <q-item to="/feasts/admin" clickable v-ripple>
+            <q-item-section avatar>
+              <q-icon name="celebration" size="20px" />
+            </q-item-section>
+            <q-item-section>Праздники</q-item-section>
+          </q-item>
+
           <q-item to="/clergy/admin" clickable v-ripple>
             <q-item-section avatar>
               <q-icon name="manage_accounts" size="20px" />
@@ -242,6 +264,31 @@ async function onLogout() {
         </q-list>
 
         <q-space />
+
+        <!-- Аноним на телефоне: вход и регистрация — в меню, крупными кнопками -->
+        <q-list v-if="!auth.isAuthenticated" class="q-px-md q-pb-md lt-sm">
+          <q-item-label header>Аккаунт</q-item-label>
+          <div class="drawer-auth">
+            <q-btn
+              outline
+              no-caps
+              color="primary"
+              icon="login"
+              label="Войти"
+              class="full-width"
+              @click="goTo('/login')"
+            />
+            <q-btn
+              unelevated
+              no-caps
+              color="primary"
+              icon="person_add"
+              label="Зарегистрироваться"
+              class="full-width q-mt-sm"
+              @click="goTo('/register')"
+            />
+          </div>
+        </q-list>
 
         <!-- <div class="drawer-footer q-pa-md">
           <div class="drawer-footer__card">
@@ -280,6 +327,33 @@ async function onLogout() {
   border: 1px solid var(--border);
 }
 
+/* Шапка: бренд сжимается первым, кнопки не выезжают за экран. */
+.header-brand {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+}
+
+.header-brand :deep(.brand-mark__subtitle) {
+  display: none;
+}
+
+.header-action {
+  flex: none;
+}
+
+@media (min-width: 600px) {
+  .header-brand :deep(.brand-mark__subtitle) {
+    display: block;
+  }
+}
+
+@media (max-width: 599px) {
+  .header-brand :deep(.brand-mark__title) {
+    font-size: 0.95rem;
+  }
+}
+
 .profile-menu {
   min-width: 240px;
 }
@@ -313,6 +387,11 @@ async function onLogout() {
 
 .drawer-inner {
   height: 100%;
+}
+
+.drawer-auth {
+  display: flex;
+  flex-direction: column;
 }
 
 .drawer-footer__card {

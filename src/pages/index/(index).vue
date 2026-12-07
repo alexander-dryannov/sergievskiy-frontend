@@ -3,8 +3,11 @@ import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { useSiteSettingsStore } from "@/stores/siteSettings";
 import { fetchWeek, fetchWeeks, todayISO } from "@/services/schedule";
+import { fetchCurrentFeasts } from "@/services/feasts";
+import FeastBanner from "@/components/feasts/FeastBanner.vue";
 import { dayNumber, monthGenitive, parseISODate } from "@/utils/date";
 import { HERO_SHAPES, cropFrame } from "@/utils/heroImage";
+import type { Feast } from "@/types/feasts";
 
 const router = useRouter();
 const site = useSiteSettingsStore();
@@ -113,6 +116,20 @@ async function loadUpcoming() {
 
 onMounted(loadUpcoming);
 
+/** Праздники, которые идут сегодня. Нет праздника — нет блока. */
+const feasts = ref<Feast[]>([]);
+
+async function loadFeasts() {
+  try {
+    feasts.value = await fetchCurrentFeasts();
+  } catch {
+    // Нет доступа к праздникам — просто не показываем блок.
+    feasts.value = [];
+  }
+}
+
+onMounted(loadFeasts);
+
 const sections = [
   {
     title: "Новости прихода",
@@ -198,11 +215,16 @@ const sections = [
         </div>
       </section>
 
+      <!-- Праздник или день святого: блок есть, только если он идёт сегодня -->
+      <FeastBanner v-if="feasts.length" :feasts="feasts" class="q-mt-xl" />
+
       <!-- Разделы -->
       <section class="q-mt-xl">
         <div class="section-head">
           <h2 class="section-title">Разделы сайта</h2>
-          <span class="faint text-caption">Скоро наполним содержимым</span>
+          <span class="faint text-caption section-hint"
+            >Скоро наполним содержимым</span
+          >
         </div>
 
         <div class="row q-col-gutter-md">
@@ -411,8 +433,13 @@ const sections = [
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
+  gap: 4px 16px;
+  flex-wrap: wrap;
   margin-bottom: 16px;
+}
+
+.section-hint {
+  white-space: nowrap;
 }
 
 /* --- Карточки разделов --- */

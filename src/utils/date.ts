@@ -74,6 +74,9 @@ export function formatRange(startISO: string, endISO: string): string {
   const start = parseISODate(startISO);
   const end = parseISODate(endISO);
 
+  if (startISO === endISO) {
+    return `${start.day} ${monthGenitive(startISO)} ${start.year}`;
+  }
   if (start.month === end.month && start.year === end.year) {
     return `${start.day}–${end.day} ${monthGenitive(endISO)} ${end.year}`;
   }
