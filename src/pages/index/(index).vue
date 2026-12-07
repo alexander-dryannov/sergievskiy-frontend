@@ -222,7 +222,9 @@ const sections = [
       <section class="q-mt-xl">
         <div class="section-head">
           <h2 class="section-title">Разделы сайта</h2>
-          <span class="faint text-caption">Скоро наполним содержимым</span>
+          <span class="faint text-caption section-hint"
+            >Скоро наполним содержимым</span
+          >
         </div>
 
         <div class="row q-col-gutter-md">
@@ -431,8 +433,13 @@ const sections = [
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
+  gap: 4px 16px;
+  flex-wrap: wrap;
   margin-bottom: 16px;
+}
+
+.section-hint {
+  white-space: nowrap;
 }
 
 /* --- Карточки разделов --- */

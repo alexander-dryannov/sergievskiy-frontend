@@ -65,8 +65,6 @@ function emptyForm(): EditorForm {
     image_position: "left",
     page_image_position: "top",
     image_alt: "",
-    link_url: "",
-    link_label: "",
     is_published: false,
     imageFile: null,
     removeImage: false
@@ -121,6 +119,52 @@ const editorToolbar: string[][] = [
 
 // --- Список ---
 
+// Обработка картинки идёт в фоне (Celery), поэтому список нужно
+// периодически обновлять, пока статус «в работе».
+const IMAGE_POLL_INTERVAL = 3000;
+const IMAGE_POLL_LIMIT = 30;
+let imagePollTimer: number | null = null;
+const imagePollAttempts = ref(0);
+
+function isImageProcessing(feast: Feast): boolean {
+  return (
+    feast.image_status === "pending" || feast.image_status === "processing"
+  );
+}
+
+async function refreshProcessingImages() {
+  const targets = feasts.value.filter(isImageProcessing);
+  await Promise.all(
+    targets.map(async feast => {
+      try {
+        const fresh = await fetchFeast(feast.id);
+        Object.assign(feast, fresh);
+      } catch {
+        // Сеть моргнула — попробуем на следующем тике.
+      }
+    })
+  );
+}
+
+function stopImagePolling() {
+  if (imagePollTimer !== null) {
+    window.clearTimeout(imagePollTimer);
+    imagePollTimer = null;
+  }
+}
+
+function scheduleImagePolling() {
+  if (imagePollTimer !== null) return;
+  if (!feasts.value.some(isImageProcessing)) return;
+  if (imagePollAttempts.value >= IMAGE_POLL_LIMIT) return;
+  imagePollTimer = window.setTimeout(async () => {
+    imagePollTimer = null;
+    imagePollAttempts.value += 1;
+    await refreshProcessingImages();
+    scheduleImagePolling();
+  }, IMAGE_POLL_INTERVAL);
+}
+
 async function loadList(reset = true) {
   loadingList.value = true;
   try {
@@ -129,6 +173,8 @@ async function loadList(reset = true) {
     feasts.value = reset ? data.results : [...feasts.value, ...data.results];
     total.value = data.count;
     page.value = targetPage;
+    if (reset) imagePollAttempts.value = 0;
+    scheduleImagePolling();
   } catch {
     $q.notify({
       type: "negative",
@@ -179,8 +225,6 @@ async function openEdit(feast: Feast) {
       image_position: detail.image_position,
       page_image_position: detail.page_image_position,
       image_alt: detail.image_alt,
-      link_url: detail.link_url,
-      link_label: detail.link_label,
       is_published: detail.is_published,
       imageFile: null,
       removeImage: false
@@ -314,8 +358,6 @@ async function save(publish: boolean) {
       image_position: form.value.image_position,
       page_image_position: form.value.page_image_position,
       image_alt: form.value.image_alt.trim(),
-      link_url: form.value.link_url.trim(),
-      link_label: form.value.link_label.trim(),
       is_published: publish,
       remove_image: form.value.removeImage
     };
@@ -398,7 +440,10 @@ onMounted(async () => {
   await loadList(true);
 });
 
-onBeforeUnmount(revokePreview);
+onBeforeUnmount(() => {
+  stopImagePolling();
+  revokePreview();
+});
 </script>
 
 <template>
@@ -475,15 +520,14 @@ onBeforeUnmount(revokePreview);
                 >
                   {{ statusOf(feast).label }}
                 </span>
-                <span
-                  v-if="
-                    feast.image_status === 'processing' ||
-                    feast.image_status === 'pending'
-                  "
-                  class="processing-mark"
-                >
-                  <q-spinner size="12px" />
-                  картинка обрабатывается
+                <span v-if="isImageProcessing(feast)" class="processing-mark">
+                  <template v-if="imagePollAttempts < IMAGE_POLL_LIMIT">
+                    <q-spinner size="12px" />
+                    картинка обрабатывается
+                  </template>
+                  <template v-else>
+                    обработка не завершилась — обновите страницу
+                  </template>
                 </span>
                 <span
                   v-else-if="feast.image_status === 'error'"
@@ -826,27 +870,6 @@ onBeforeUnmount(revokePreview);
               maxlength="250"
               hint="Для доступности и поиска"
             />
-          </div>
-
-          <div class="editor-card__field">
-            <div class="field-label">Ссылка «Подробнее»</div>
-            <div class="fields-grid">
-              <q-input
-                v-model="form.link_url"
-                label="Адрес"
-                outlined
-                dense
-                placeholder="/news/12 или https://..."
-              />
-              <q-input
-                v-model="form.link_label"
-                label="Подпись кнопки"
-                outlined
-                dense
-                maxlength="100"
-                placeholder="Подробнее"
-              />
-            </div>
           </div>
 
           <div class="editor-card__field switch-grid">

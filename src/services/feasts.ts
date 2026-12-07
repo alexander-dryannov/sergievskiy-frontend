@@ -25,9 +25,7 @@ function buildFormData(
     "image_shape",
     "image_position",
     "page_image_position",
-    "image_alt",
-    "link_url",
-    "link_label"
+    "image_alt"
   ] as const;
   for (const key of strings) {
     const value = payload[key];

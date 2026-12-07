@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRouter } from "vue-router";
+import { htmlExcerpt } from "@/utils/text";
 import type { Feast } from "@/types/feasts";
 
 const props = defineProps<{
@@ -24,30 +25,19 @@ const sectionTitle = computed(() => {
   }
 });
 
-/** Ссылка «Подробнее»: внешняя из настройки или страница праздника. */
-const mainLink = computed(() => {
+/**
+ * Аннотация: краткое описание, а если его нет — первые абзацы полного
+ * текста. Полный текст в блоке на главной не выводим.
+ */
+const summary = computed(() => {
   const feast = main.value;
   if (!feast) return "";
-  if (feast.link_url) return feast.link_url;
-  return `/feasts/${feast.id}`;
+  if (feast.lead) return feast.lead;
+  return htmlExcerpt(feast.body, 320);
 });
 
-/** Кнопка нужна, если есть внешняя ссылка или полный текст на странице. */
-const showMainLink = computed(
-  () => Boolean(main.value?.link_url) || Boolean(main.value?.body)
-);
-
-function openLink(url: string) {
-  if (/^https?:\/\//i.test(url) || url.startsWith("//")) {
-    window.open(url, "_blank", "noopener,noreferrer");
-    return;
-  }
-  if (/^(mailto|tel):/i.test(url)) {
-    window.location.href = url;
-    return;
-  }
-  router.push(url);
-}
+/** На страницу праздника ведёт только наличие полного текста. */
+const hasPage = computed(() => Boolean(main.value?.body));
 </script>
 
 <template>
@@ -97,19 +87,17 @@ function openLink(url: string) {
           </span>
         </div>
 
-        <p v-if="main.lead" class="feast-card__lead">{{ main.lead }}</p>
-
-        <div v-if="main.body" class="feast-card__text" v-html="main.body"></div>
+        <p v-if="summary" class="feast-card__lead">{{ summary }}</p>
 
         <q-btn
-          v-if="showMainLink"
+          v-if="hasPage"
           outline
           no-caps
           color="primary"
           icon-right="arrow_forward"
-          :label="main.link_label || 'Подробнее'"
+          label="Подробнее"
           class="feast-card__link"
-          @click="openLink(mainLink)"
+          @click="router.push(`/feasts/${main.id}`)"
         />
       </div>
     </article>
@@ -129,13 +117,15 @@ function openLink(url: string) {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
+  gap: 4px 16px;
+  flex-wrap: wrap;
   margin-bottom: 16px;
 }
 
 .feast-block__date {
   font-size: 0.86rem;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .feast-card {
@@ -264,33 +254,11 @@ function openLink(url: string) {
   font-size: 1rem;
   line-height: 1.6;
   color: var(--text);
-}
-
-.feast-card__text {
-  font-size: 0.96rem;
-  line-height: 1.7;
-  color: var(--text);
-  word-break: break-word;
-}
-
-.feast-card__text :deep(p) {
-  margin: 0 0 0.9em;
-}
-
-.feast-card__text :deep(ul),
-.feast-card__text :deep(ol) {
-  margin: 0 0 0.9em;
-  padding-left: 1.4em;
-}
-
-.feast-card__text :deep(li) {
-  margin-bottom: 0.3em;
-}
-
-.feast-card__text :deep(a) {
-  color: var(--brand);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  /* Даже длинная аннотация не растягивает карточку: не больше 6 строк. */
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .feast-card__link {

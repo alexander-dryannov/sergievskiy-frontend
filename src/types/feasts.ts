@@ -33,8 +33,6 @@ export interface Feast {
   page_image_position: FeastImagePosition;
   image_alt: string;
   image_status: FeastImageStatus;
-  link_url: string;
-  link_label: string;
   is_published: boolean;
   created_at: string;
   updated_at: string;
@@ -53,8 +51,6 @@ export interface FeastPayload {
   image_position: FeastImagePosition;
   page_image_position: FeastImagePosition;
   image_alt: string;
-  link_url: string;
-  link_label: string;
   is_published: boolean;
   /** Удалить текущую картинку (multipart не передаёт null в FileField). */
   remove_image?: boolean;

@@ -14,9 +14,6 @@ const error = ref("");
 
 const feastId = computed(() => Number((route.params as { id?: string }).id));
 
-/** Ссылка «Подробнее» — только если задана вручную (внешняя или внутренняя). */
-const externalLink = computed(() => feast.value?.link_url ?? "");
-
 async function load() {
   loading.value = true;
   error.value = "";
@@ -31,18 +28,6 @@ async function load() {
   } finally {
     loading.value = false;
   }
-}
-
-function openLink(url: string) {
-  if (/^https?:\/\//i.test(url) || url.startsWith("//")) {
-    window.open(url, "_blank", "noopener,noreferrer");
-    return;
-  }
-  if (/^(mailto|tel):/i.test(url)) {
-    window.location.href = url;
-    return;
-  }
-  router.push(url);
 }
 
 onMounted(load);
@@ -127,17 +112,6 @@ watch(feastId, load);
                 class="feast-detail__body"
                 v-html="feast.body"
               ></div>
-
-              <q-btn
-                v-if="externalLink"
-                outline
-                no-caps
-                color="primary"
-                icon-right="arrow_forward"
-                :label="feast.link_label || 'Подробнее'"
-                class="feast-detail__link"
-                @click="openLink(externalLink)"
-              />
             </div>
           </div>
 
@@ -308,10 +282,6 @@ watch(feastId, load);
   color: var(--brand);
   text-decoration: underline;
   text-underline-offset: 2px;
-}
-
-.feast-detail__link {
-  margin-top: 16px;
 }
 
 .feast-detail__foot {

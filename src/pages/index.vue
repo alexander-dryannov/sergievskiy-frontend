@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import { useSiteSettingsStore } from "@/stores/siteSettings";
@@ -12,6 +13,7 @@ import BrandMark from "@/components/BrandMark.vue";
 import UploadWidget from "@/components/gallery/UploadWidget.vue";
 
 const router = useRouter();
+const $q = useQuasar();
 const auth = useAuthStore();
 const site = useSiteSettingsStore();
 const leftDrawerOpen = ref(false);
@@ -100,7 +102,10 @@ async function onLogout() {
           @click="leftDrawerOpen = !leftDrawerOpen"
         />
 
-        <router-link to="/" class="text-decoration-none flex items-center">
+        <router-link
+          to="/"
+          class="text-decoration-none flex items-center header-brand"
+        >
           <BrandMark :size="40" />
         </router-link>
 
@@ -146,21 +151,26 @@ async function onLogout() {
           </q-btn>
         </template>
 
-        <!-- Аноним -->
+        <!-- Аноним: на узких экранах только иконки, чтобы шапка не переполнялась -->
         <template v-else>
           <q-btn
             flat
+            dense
             no-caps
-            label="Войти"
-            class="q-px-sm"
+            icon="login"
+            :label="$q.screen.gt.xs ? 'Войти' : undefined"
+            class="header-action q-px-sm"
             @click="router.push('/login')"
           />
           <q-btn
             unelevated
+            dense
             no-caps
-            label="Регистрация"
+            icon="person_add"
+            :label="$q.screen.gt.xs ? 'Регистрация' : undefined"
             color="primary"
-            class="q-ml-xs q-px-md"
+            class="header-action q-ml-xs"
+            :class="{ 'q-px-md': $q.screen.gt.xs }"
             @click="router.push('/register')"
           />
         </template>
@@ -285,6 +295,33 @@ async function onLogout() {
   font-size: 0.8rem;
   font-weight: 600;
   border: 1px solid var(--border);
+}
+
+/* Шапка: бренд сжимается первым, кнопки не выезжают за экран. */
+.header-brand {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+}
+
+.header-brand :deep(.brand-mark__subtitle) {
+  display: none;
+}
+
+.header-action {
+  flex: none;
+}
+
+@media (min-width: 600px) {
+  .header-brand :deep(.brand-mark__subtitle) {
+    display: block;
+  }
+}
+
+@media (max-width: 599px) {
+  .header-brand :deep(.brand-mark__title) {
+    font-size: 0.95rem;
+  }
 }
 
 .profile-menu {
