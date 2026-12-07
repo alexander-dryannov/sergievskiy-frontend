@@ -219,6 +219,13 @@ async function onLogout() {
             <q-item-section>Галерея</q-item-section>
           </q-item>
 
+          <q-item to="/feasts/admin" clickable v-ripple>
+            <q-item-section avatar>
+              <q-icon name="celebration" size="20px" />
+            </q-item-section>
+            <q-item-section>Праздники</q-item-section>
+          </q-item>
+
           <q-item to="/clergy/admin" clickable v-ripple>
             <q-item-section avatar>
               <q-icon name="manage_accounts" size="20px" />

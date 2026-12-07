@@ -43,6 +43,8 @@ declare module 'vue-router/auto-routes' {
       | '//community'
       | '//contacts/'
       | '//contacts/admin'
+      | '//feasts/[id]'
+      | '//feasts/admin'
       | '//gallery/'
       | '//gallery/[id]'
       | '//gallery/admin'
@@ -98,6 +100,20 @@ declare module 'vue-router/auto-routes' {
     '//contacts/admin': RouteRecordInfo<
       '//contacts/admin',
       '/contacts/admin',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '//feasts/[id]': RouteRecordInfo<
+      '//feasts/[id]',
+      '/feasts/:id',
+      { id: ParamValue<true> },
+      { id: ParamValue<false> },
+      | never
+    >,
+    '//feasts/admin': RouteRecordInfo<
+      '//feasts/admin',
+      '/feasts/admin',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -216,6 +232,8 @@ declare module 'vue-router/auto-routes' {
         | '//community'
         | '//contacts/'
         | '//contacts/admin'
+        | '//feasts/[id]'
+        | '//feasts/admin'
         | '//gallery/'
         | '//gallery/[id]'
         | '//gallery/admin'
@@ -281,6 +299,22 @@ declare module 'vue-router/auto-routes' {
     'src/pages/index/contacts/admin.vue': {
       routes:
         | '//contacts/admin'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/index/feasts/[id].vue': {
+      routes:
+        | '//feasts/[id]'
+      views:
+        | never
+      pathParamNames:
+        | 'id'
+    }
+    'src/pages/index/feasts/admin.vue': {
+      routes:
+        | '//feasts/admin'
       views:
         | never
       pathParamNames:
