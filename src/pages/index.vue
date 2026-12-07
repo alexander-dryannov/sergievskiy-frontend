@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import { useSiteSettingsStore } from "@/stores/siteSettings";
@@ -13,7 +12,6 @@ import BrandMark from "@/components/BrandMark.vue";
 import UploadWidget from "@/components/gallery/UploadWidget.vue";
 
 const router = useRouter();
-const $q = useQuasar();
 const auth = useAuthStore();
 const site = useSiteSettingsStore();
 const leftDrawerOpen = ref(false);
@@ -86,6 +84,12 @@ async function onLogout() {
   await auth.logout();
   await router.push("/login");
 }
+
+/** Переход из меню: на телефоне drawer нужно закрыть вручную. */
+function goTo(path: string) {
+  leftDrawerOpen.value = false;
+  void router.push(path);
+}
 </script>
 
 <template>
@@ -151,28 +155,29 @@ async function onLogout() {
           </q-btn>
         </template>
 
-        <!-- Аноним: на узких экранах только иконки, чтобы шапка не переполнялась -->
+        <!-- Аноним: на телефоне кнопки живут в меню, в шапке — от планшета -->
         <template v-else>
-          <q-btn
-            flat
-            dense
-            no-caps
-            icon="login"
-            :label="$q.screen.gt.xs ? 'Войти' : undefined"
-            class="header-action q-px-sm"
-            @click="router.push('/login')"
-          />
-          <q-btn
-            unelevated
-            dense
-            no-caps
-            icon="person_add"
-            :label="$q.screen.gt.xs ? 'Регистрация' : undefined"
-            color="primary"
-            class="header-action q-ml-xs"
-            :class="{ 'q-px-md': $q.screen.gt.xs }"
-            @click="router.push('/register')"
-          />
+          <div class="gt-xs flex items-center">
+            <q-btn
+              flat
+              dense
+              no-caps
+              icon="login"
+              label="Войти"
+              class="header-action q-px-sm"
+              @click="router.push('/login')"
+            />
+            <q-btn
+              unelevated
+              dense
+              no-caps
+              icon="person_add"
+              label="Регистрация"
+              color="primary"
+              class="header-action q-ml-xs q-px-md"
+              @click="router.push('/register')"
+            />
+          </div>
         </template>
       </q-toolbar>
     </q-header>
@@ -259,6 +264,31 @@ async function onLogout() {
         </q-list>
 
         <q-space />
+
+        <!-- Аноним на телефоне: вход и регистрация — в меню, крупными кнопками -->
+        <q-list v-if="!auth.isAuthenticated" class="q-px-md q-pb-md lt-sm">
+          <q-item-label header>Аккаунт</q-item-label>
+          <div class="drawer-auth">
+            <q-btn
+              outline
+              no-caps
+              color="primary"
+              icon="login"
+              label="Войти"
+              class="full-width"
+              @click="goTo('/login')"
+            />
+            <q-btn
+              unelevated
+              no-caps
+              color="primary"
+              icon="person_add"
+              label="Зарегистрироваться"
+              class="full-width q-mt-sm"
+              @click="goTo('/register')"
+            />
+          </div>
+        </q-list>
 
         <!-- <div class="drawer-footer q-pa-md">
           <div class="drawer-footer__card">
@@ -357,6 +387,11 @@ async function onLogout() {
 
 .drawer-inner {
   height: 100%;
+}
+
+.drawer-auth {
+  display: flex;
+  flex-direction: column;
 }
 
 .drawer-footer__card {

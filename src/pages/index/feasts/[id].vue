@@ -334,6 +334,13 @@ watch(feastId, load);
     grid-template-areas: "body";
   }
 
+  /* На телефоне картинка всегда по центру. */
+  .feast-layout__media,
+  .feast-layout--shape-vertical .feast-layout__media {
+    justify-self: center;
+    margin-inline: auto;
+  }
+
   .feast-layout--shape-vertical .feast-layout__media {
     max-width: 260px;
   }

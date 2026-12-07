@@ -311,6 +311,13 @@ const hasPage = computed(() => Boolean(main.value?.body));
     grid-template-areas: "body";
   }
 
+  /* На телефоне картинка всегда по центру карточки. */
+  .feast-card__media,
+  .feast-card--shape-vertical .feast-card__media {
+    justify-self: center;
+    margin-inline: auto;
+  }
+
   .feast-card--shape-vertical .feast-card__media {
     max-width: 260px;
   }
