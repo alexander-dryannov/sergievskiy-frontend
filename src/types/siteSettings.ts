@@ -5,6 +5,27 @@
  * Раздел — singleton: одна запись с текстами шапки и hero-блока.
  */
 
+export type HeroImageShape =
+  | "circle"
+  | "oval"
+  | "oval-vertical"
+  | "square"
+  | "rectangle"
+  | "vertical";
+
+/**
+ * Кадрирование hero-изображения.
+ *
+ * x, y — положение кадра внутри «запаса» перетаскивания (0.5 — центр),
+ * width — размер кадра, обратный зуму: width = 1 / zoom (1 — по границам).
+ */
+export interface HeroImageCrop {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface SiteSettings {
   /** Шапка сайта */
   site_name: string;
@@ -17,6 +38,8 @@ export interface SiteSettings {
   hero_text: string;
   hero_icon: string;
   hero_image_url: string;
+  hero_image_shape: HeroImageShape;
+  hero_image_crop: HeroImageCrop;
   /** Кнопки hero */
   hero_btn1_label: string;
   hero_btn1_icon: string;
@@ -41,6 +64,8 @@ export interface SiteSettingsPayload {
   hero_icon?: string;
   hero_image?: File | null;
   remove_hero_image?: boolean;
+  hero_image_shape?: HeroImageShape;
+  hero_image_crop?: HeroImageCrop;
   hero_btn1_label?: string;
   hero_btn1_icon?: string;
   hero_btn1_link?: string;

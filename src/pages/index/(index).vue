@@ -4,6 +4,7 @@ import { useRouter } from "vue-router";
 import { useSiteSettingsStore } from "@/stores/siteSettings";
 import { fetchWeek, fetchWeeks, todayISO } from "@/services/schedule";
 import { dayNumber, monthGenitive, parseISODate } from "@/utils/date";
+import { HERO_SHAPES, cropFrame } from "@/utils/heroImage";
 
 const router = useRouter();
 const site = useSiteSettingsStore();
@@ -12,6 +13,41 @@ const site = useSiteSettingsStore();
 onMounted(() => site.load());
 
 const hero = computed(() => site.settings);
+
+/** Соотношение сторон загруженной hero-картинки (0 — ещё неизвестно). */
+const heroImageAspect = ref(0);
+
+function onHeroImageLoad(event: Event) {
+  const img = event.target as HTMLImageElement;
+  if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+    heroImageAspect.value = img.naturalWidth / img.naturalHeight;
+  }
+}
+
+const heroShape = computed(
+  () => HERO_SHAPES[hero.value.hero_image_shape] ?? HERO_SHAPES.circle
+);
+
+/** Inline-стили кадра для hero-картинки (та же математика, что в админке). */
+const heroImageStyle = computed(() => {
+  const frame = cropFrame(
+    hero.value.hero_image_crop,
+    heroImageAspect.value,
+    heroShape.value.width / heroShape.value.height
+  );
+  return {
+    width: frame.width,
+    height: frame.height,
+    transform: frame.transform
+  };
+});
+
+/** Форма hero-картинки — размеры, border-radius + overflow. */
+const heroArtShape = computed(() => ({
+  width: `${heroShape.value.width}px`,
+  height: `${heroShape.value.height}px`,
+  borderRadius: heroShape.value.radius
+}));
 
 /** Ближайшие богослужения из опубликованного расписания. */
 interface UpcomingService {
@@ -140,14 +176,19 @@ const sections = [
           </div>
         </div>
 
-        <div class="hero__art" aria-hidden="true">
+        <div class="hero__art" aria-hidden="true" :style="heroArtShape">
           <div class="hero__art-glow"></div>
-          <img
-            v-if="hero.hero_image_url"
-            :src="hero.hero_image_url"
-            class="hero__art-image"
-            alt=""
-          />
+          <template v-if="hero.hero_image_url">
+            <div class="hero__art-shape">
+              <img
+                :src="hero.hero_image_url"
+                class="hero__art-image"
+                :style="heroImageStyle"
+                alt=""
+                @load="onHeroImageLoad"
+              />
+            </div>
+          </template>
           <q-icon v-else :name="hero.hero_icon" class="hero__art-icon" />
         </div>
       </section>
@@ -283,23 +324,31 @@ const sections = [
   flex: none;
   display: grid;
   place-items: center;
-  width: 190px;
-  height: 190px;
   margin-left: auto;
-  border-radius: var(--radius-pill);
   overflow: hidden;
+  border: 1px solid var(--border);
+  transition:
+    width 0.25s ease,
+    height 0.25s ease,
+    border-radius 0.25s ease;
 }
 
 .hero__art-glow {
   position: absolute;
   inset: 0;
-  border-radius: var(--radius-pill);
   background: radial-gradient(
     circle at 50% 45%,
     rgba(194, 168, 120, 0.35) 0%,
     rgba(76, 110, 139, 0.12) 45%,
     rgba(76, 110, 139, 0) 70%
   );
+}
+
+.hero__art-shape {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
 }
 
 .hero__art-icon {
@@ -311,13 +360,12 @@ const sections = [
 
 .hero__art-image {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: 50%;
+  top: 50%;
   object-fit: cover;
   object-position: center;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
+  will-change: transform;
+  max-width: none;
 }
 
 /* --- Заголовки секций --- */

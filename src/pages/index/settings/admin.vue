@@ -4,7 +4,8 @@ import { useQuasar } from "quasar";
 import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import { useSiteSettingsStore } from "@/stores/siteSettings";
-import type { SiteSettings } from "@/types/siteSettings";
+import type { SiteSettings, HeroImageShape } from "@/types/siteSettings";
+import HeroImageCropper from "@/components/settings/HeroImageCropper.vue";
 
 const $q = useQuasar();
 const router = useRouter();
@@ -32,6 +33,17 @@ const removeHeroImage = ref(false);
 const heroImageFile = ref<File | null>(null);
 const heroImagePreview = ref("");
 const heroImageInput = ref<HTMLInputElement | null>(null);
+const heroImageShape = ref<HeroImageShape>("circle");
+const heroImageCrop = ref({ x: 0.5, y: 0.5, width: 1, height: 1 });
+
+const shapeOptions: { label: string; value: HeroImageShape }[] = [
+  { label: "Круг", value: "circle" },
+  { label: "Овал", value: "oval" },
+  { label: "Овал верт.", value: "oval-vertical" },
+  { label: "Квадрат", value: "square" },
+  { label: "Прямоугольник", value: "rectangle" },
+  { label: "Вертикальный", value: "vertical" }
+];
 
 // --- Кнопки ---
 const btn1Label = ref("");
@@ -76,6 +88,12 @@ function fillForm(data: SiteSettings) {
   heroText.value = data.hero_text;
   heroIcon.value = data.hero_icon || "church";
   heroImagePreview.value = data.hero_image_url;
+  heroImageShape.value = data.hero_image_shape || "circle";
+  const crop = data.hero_image_crop;
+  heroImageCrop.value =
+    crop && typeof crop.width === "number"
+      ? crop
+      : { x: 0.5, y: 0.5, width: 1, height: 1 };
 
   btn1Label.value = data.hero_btn1_label;
   btn1Icon.value = data.hero_btn1_icon;
@@ -171,6 +189,8 @@ async function save() {
       hero_icon: heroIcon.value,
       hero_image: heroImageFile.value,
       remove_hero_image: removeHeroImage.value,
+      hero_image_shape: heroImageShape.value,
+      hero_image_crop: heroImageCrop.value,
       hero_btn1_label: btn1Label.value.trim(),
       hero_btn1_icon: btn1Icon.value,
       hero_btn1_link: btn1Link.value.trim(),
@@ -360,17 +380,12 @@ onBeforeUnmount(revokePreview);
             Изображение центрального блока
           </div>
           <div class="photo-picker">
-            <div class="photo-preview">
-              <img
-                v-if="heroImagePreview && heroImagePreview !== ''"
-                :src="heroImagePreview"
-                alt="Hero"
-              />
-              <div v-else class="photo-preview__empty">
-                <q-icon name="upload_file" size="28px" />
-                <span>Нет изображения</span>
-              </div>
-            </div>
+            <HeroImageCropper
+              :src="heroImagePreview"
+              :shape="heroImageShape"
+              :crop="heroImageCrop"
+              @update:crop="heroImageCrop = $event"
+            />
             <div class="photo-actions">
               <q-btn
                 outline
@@ -400,6 +415,26 @@ onBeforeUnmount(revokePreview);
                 JPG / PNG / WebP до 10 МБ. Заменит иконку в центральном блоке.
               </div>
             </div>
+          </div>
+
+          <div class="editor-card__head editor-card__head--sub">Форма</div>
+          <div class="shape-picker">
+            <button
+              v-for="option in shapeOptions"
+              :key="option.value"
+              type="button"
+              class="shape-option"
+              :class="{
+                'shape-option--active': heroImageShape === option.value
+              }"
+              @click="heroImageShape = option.value"
+            >
+              <span
+                class="shape-option__thumb"
+                :class="`shape-option__thumb--${option.value}`"
+              ></span>
+              <span class="shape-option__label">{{ option.label }}</span>
+            </button>
           </div>
         </section>
 
@@ -615,6 +650,90 @@ onBeforeUnmount(revokePreview);
   font-size: 0.76rem;
   color: var(--text-faint);
   line-height: 1.5;
+}
+
+/* --- Форма изображения --- */
+
+.shape-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.shape-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.shape-option:hover {
+  border-color: var(--brand);
+  color: var(--brand-dark);
+}
+
+.shape-option--active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-weight: 600;
+}
+
+.shape-option__thumb {
+  display: block;
+  border: 2px solid currentColor;
+  opacity: 0.85;
+}
+
+.shape-option__thumb--circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+
+.shape-option__thumb--oval {
+  width: 34px;
+  height: 22px;
+  border-radius: 50%;
+}
+
+.shape-option__thumb--oval-vertical {
+  width: 22px;
+  height: 34px;
+  border-radius: 50%;
+}
+
+.shape-option__thumb--square {
+  width: 28px;
+  height: 28px;
+  border-radius: 3px;
+}
+
+.shape-option__thumb--rectangle {
+  width: 34px;
+  height: 24px;
+  border-radius: 4px;
+}
+
+.shape-option__thumb--vertical {
+  width: 22px;
+  height: 32px;
+  border-radius: 4px;
+}
+
+.shape-option__label {
+  line-height: 1;
 }
 
 .editor-actions {

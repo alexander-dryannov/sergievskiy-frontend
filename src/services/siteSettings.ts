@@ -36,6 +36,12 @@ function buildFormData(payload: SiteSettingsPayload): FormData {
   if (payload.remove_site_logo) form.append("remove_site_logo", "true");
   if (payload.hero_image) form.append("hero_image", payload.hero_image);
   if (payload.remove_hero_image) form.append("remove_hero_image", "true");
+  if (payload.hero_image_shape) {
+    form.append("hero_image_shape", payload.hero_image_shape);
+  }
+  if (payload.hero_image_crop) {
+    form.append("hero_image_crop", JSON.stringify(payload.hero_image_crop));
+  }
   // Флаг «ведутся работы» — бинарный, в multipart приходит строкой.
   if (payload.maintenance_mode !== undefined) {
     form.append(
